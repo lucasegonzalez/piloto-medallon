@@ -25,5 +25,8 @@ logs/
 *.duckdb
 *.duckdb.wal
 
+# Datos generados (CSV no versionados; sí el JSON de errores)
+origen/*.csv
+
 # macOS
 .DS_Store

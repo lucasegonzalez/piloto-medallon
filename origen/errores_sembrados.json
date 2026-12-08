@@ -1,0 +1,65 @@
+{
+  "generado_por": "generar_datos.py",
+  "semilla": 20250101,
+  "universidad_ficticia": "Universidad Nacional de Río Esperanza",
+  "archivos": {
+    "carreras.csv": 15,
+    "alumnos.csv": 2020,
+    "facturas.csv": 24240,
+    "pagos.csv": 19788,
+    "pagos_2025_12.csv": 1774
+  },
+  "filas_base_para_porcentajes": {
+    "alumnos": 2000,
+    "facturas": 24000,
+    "pagos": 21139
+  },
+  "errores_sembrados": {
+    "vacios_en_campos_obligatorios": {
+      "archivo": "alumnos.csv",
+      "campo": "apellido",
+      "filas": 40,
+      "porcentaje_sobre_base": 2.0
+    },
+    "filas_duplicadas_exactas": {
+      "archivo": "facturas.csv",
+      "filas": 240,
+      "porcentaje_sobre_base": 1.0
+    },
+    "fechas_mal_formateadas": {
+      "archivo": "alumnos.csv",
+      "campo": "fecha_nacimiento",
+      "filas": 40,
+      "porcentaje_sobre_base": 2.0
+    },
+    "montos_negativos": {
+      "archivo": "facturas.csv",
+      "campo": "monto",
+      "filas": 360,
+      "porcentaje_sobre_base": 1.5
+    },
+    "pagos_factura_inexistente": {
+      "archivo": "pagos.csv",
+      "filas": 423,
+      "porcentaje_sobre_base": 2.0
+    },
+    "emails_mal_formados": {
+      "archivo": "alumnos.csv",
+      "campo": "email",
+      "filas": 40,
+      "porcentaje_sobre_base": 2.0
+    },
+    "alumnos_carrera_inexistente": {
+      "archivo": "alumnos.csv",
+      "campo": "carrera",
+      "filas": 40,
+      "porcentaje_sobre_base": 2.0
+    },
+    "alumno_duplicado_splink": {
+      "archivo": "alumnos.csv",
+      "filas": 20,
+      "porcentaje_sobre_base": 1.0,
+      "nota": "n alumnos cargados dos veces: original + copia con nombre mal escrito y DNI con puntos (para deduplicar con Splink)"
+    }
+  }
+}
