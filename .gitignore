@@ -28,5 +28,11 @@ logs/
 # Datos generados (CSV no versionados; sí el JSON de errores)
 origen/*.csv
 
+# Lakehouse (Delta) — datos derivados, no versionar
+lakehouse/
+metastore_db/
+derby.log
+spark-warehouse/
+
 # macOS
 .DS_Store
