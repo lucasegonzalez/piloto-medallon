@@ -1,0 +1,8 @@
+piloto_medallon:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: piloto_medallon.duckdb
+      schema: main
+      threads: 2

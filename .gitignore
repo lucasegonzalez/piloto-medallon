@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.venv-airflow/
+
+# Project-local toolchains (no admin)
+.jdk/
+
+# Airflow (standalone, SQLite)
+.airflow/
+airflow.db
+airflow.cfg
+webserver_config.py
+standalone_admin_password.txt
+*.log
+
+# dbt
+target/
+dbt_packages/
+logs/
+.user.yml
+
+# DuckDB data
+*.duckdb
+*.duckdb.wal
+
+# macOS
+.DS_Store
