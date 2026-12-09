@@ -57,3 +57,51 @@ spark.read.format("delta").option("versionAsOf", 0) \
 Con `pagos.csv` (19.788) y luego `pagos_2025_12.csv` (1.774) cargados en dos
 batches: `bronce_pagos` tiene la versión 0 con 19.788 filas y la versión 1 con
 21.562.
+
+## Capa plata
+
+`spark/plata.py` rearma la capa plata completa desde bronce en cada corrida
+(`overwrite`; Delta conserva las versiones anteriores).
+
+- Toma de bronce solo el **último batch** de cada archivo de origen.
+- Conversión de tipos segura (`try_cast`): un valor que no se puede convertir
+  queda en `null` y la regla correspondiente marca la fila; nunca aborta la
+  corrida.
+- Cada fila termina en **uno** de dos destinos:
+  - `lakehouse/plata/plata_<tabla>` — filas válidas, con tipos correctos.
+  - `lakehouse/plata/cuarentena_<tabla>` — filas inválidas tal cual vinieron,
+    con `dq_errors` (reglas que fallaron) e `is_valid = false`.
+- Las dos conservan el origen de cada fila: `_source_file`, `_batch_id`,
+  `_file_sha256`, `_ingested_at`.
+- Los alumnos duplicados "tipo Splink" (mismo DNI, nombre mal escrito) quedan en
+  plata: acá solo se normaliza el DNI; se resuelven en la etapa 8.
+
+### Ejecutar
+
+```bash
+export JAVA_HOME="$PWD/.jdk/jdk-17.0.21.1+2/Contents/Home"
+.venv/bin/python spark/plata.py
+# si falta memoria (8 GB): SPARK_MASTER=local[1] .venv/bin/python spark/plata.py
+# con interfaz web: SPARK_UI=true SPARK_UI_ESPERA=900 .venv/bin/python spark/plata.py
+```
+
+### Verificar
+
+```bash
+.venv/bin/python spark/validar_plata.py ; echo "exit=$?"
+```
+
+Comprueba conservación de filas (bronce = plata + cuarentena), que cada error
+sembrado caiga en cuarentena, que no haya códigos inesperados y que los
+duplicados tipo Splink sigan en plata. Esperado: todos `[OK]`,
+`RESULTADO: todo coincide`, `exit=0`.
+
+```
+carreras  leídas     15 | plata     15 | cuarentena     0
+alumnos   leídas   2020 | plata   1860 | cuarentena   160
+facturas  leídas  24240 | plata  23640 | cuarentena   600
+pagos     leídas  21562 | plata  21139 | cuarentena   423
+```
+
+Al volver a correr `plata.py`, `DESCRIBE HISTORY` sobre `plata_alumnos` muestra
+la versión 0 y la versión 1 (ambas `WRITE`).

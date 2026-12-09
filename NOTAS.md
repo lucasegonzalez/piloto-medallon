@@ -15,6 +15,21 @@
   (`_manifiesto`) idempotente por sha256. `pagos.csv` y `pagos_2025_12.csv`
   comparten `bronce_pagos` en batches distintos. Verificado: conteos exactos,
   re-ejecución sin duplicar y time travel (v0 19788 → v1 21562).
+  **Reparación de cargas cortadas (hecho)**: si la tabla ya tiene filas con ese
+  sha256 pero falta el manifiesto, no se vuelve a agregar; se completa el
+  manifiesto e imprime `REPARADO`. Probado con `BRONCE_SIMULAR_CORTE=alumnos.csv`
+  (corte tras escribir la tabla, antes del manifiesto) y reintento: `SALTEADO`
+  carreras, `REPARADO` alumnos 2020, resto `CARGADO`, conteos 15 / 2020 / 24240 /
+  21562.
+- **Etapa 4 — Plata y cuarentena**: `spark/plata.py` rearma plata desde bronce
+  (overwrite) tomando el último batch de cada archivo, con conversión segura de
+  tipos (`try_cast`: inválido → `null`, nunca aborta). Cada fila va a
+  `plata_<tabla>` o `cuarentena_<tabla>` (`dq_errors`, `is_valid = false`), ambas
+  con las columnas técnicas de origen. `spark/validar_plata.py` verifica
+  conservación (bronce = plata + cuarentena), errores sembrados, falsos positivos
+  y duplicados Splink que siguen en plata. Verificado: 15/15/0, 2020/1860/160,
+  24240/23640/600, 21562/21139/423; `validar_plata.py` → "todo coincide", exit=0;
+  `DESCRIBE HISTORY` de `plata_alumnos` con versiones 0 y 1.
 
 ## Problema: versión de Python en driver vs workers
 
@@ -29,13 +44,7 @@ de `spark/bronce.py`, así que no hace falta exportarlo a mano.
 
 ## Próximos pasos
 
-1. **Arreglo de bronce para cargas cortadas (antes de la etapa 4)**: hoy, si una
-   corrida se corta entre escribir la tabla y el manifiesto, queda una tabla
-   escrita sin registro en `_manifiesto`; al reintentar (append-only) se
-   duplicaría. Hay que hacer la carga atómica/consistente (p. ej. escribir a una
-   ubicación de staging y recién commitear tabla + manifiesto juntos, o registrar
-   el intento antes y reconciliar al reanudar). Nota: una corrida cortada dejó
-   `bronce_carreras` sin manifiesto y hubo que limpiar `lakehouse/` a mano.
-2. **Etapa 4 — Plata y cuarentena**: castear tipos y limpiar los errores sembrados
-   (vacíos, duplicados, fechas, montos negativos, pagos huérfanos, emails,
-   carreras inexistentes), enviando lo inválido a tablas de cuarentena.
+1. **Etapa 5 en adelante**: capa oro, modelos dbt y orquestación con Airflow
+   (ya instalados en la etapa 1).
+2. **Alumnos duplicados (Splink)**: resolverlos en la etapa 8; hoy quedan en
+   plata con el DNI normalizado.
