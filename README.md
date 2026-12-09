@@ -33,6 +33,17 @@ export JAVA_HOME="$PWD/.jdk/jdk-17.0.21.1+2/Contents/Home"
 El script fija `PYSPARK_PYTHON`/`PYSPARK_DRIVER_PYTHON` al intérprete del venv
 (evita el choque con el `python3` 3.9 del sistema en macOS).
 
+### Interfaz web de Spark (opcional)
+
+La UI está apagada por defecto. Para verla mientras corre la carga:
+
+```bash
+SPARK_UI=true SPARK_UI_ESPERA=600 .venv/bin/python spark/bronce.py
+```
+
+Abrí <http://localhost:4040> mientras el proceso sigue vivo. Guía completa
+(pestañas, métricas y videos): [`docs/spark-ui.md`](docs/spark-ui.md).
+
 ### Verificar (time travel)
 
 ```bash
