@@ -1,0 +1,25 @@
+# CLAUDE.md — instrucciones para asistentes de IA
+
+Este archivo complementa al `README.md`. Leerlo antes de tocar código.
+
+## Convención: notas de aprendizaje
+
+Cada vez que la persona usuaria pase la explicación de una **etapa** del pipeline
+o de una **herramienta**, guardarla como archivo Markdown dentro de
+`docs/aprendizaje/`:
+
+- Etapa del pipeline → `etapa-NN-tema.md` (por ejemplo `etapa-04-plata-y-cuarentena.md`).
+- Herramienta → `herramienta-nombre.md` (por ejemplo `herramienta-spark-ui.md`).
+
+Después de agregar el archivo, sumarlo a la tabla del índice
+`docs/aprendizaje/README.md` con su ruta y el tema en una línea.
+
+Reglas de mantenimiento:
+
+- No reescribir ni borrar notas previas: son material de estudio histórico.
+- Si una nota nueva repite el contenido de otra, mover solo lo que aporta distinto
+  a la nota que queda y eliminar el duplicado.
+- Cada nota debe explicar qué se hizo, por qué y qué conceptos aparecen, y cómo
+  comprobarlo.
+- Los datos son ficticios: no incluir nombres de instituciones reales ni datos
+  personales.

@@ -3,6 +3,9 @@
 Proyecto de portafolio: pipeline de datos medallón (bronce → plata → oro) sobre
 datos ficticios de la Universidad Nacional de Río Esperanza (UNRE).
 
+**Notas de aprendizaje:** [`docs/aprendizaje/`](docs/aprendizaje/) — qué hace cada
+etapa, por qué, y qué conceptos de ingeniería de datos aparecen.
+
 ## Requisitos
 
 - Java 17 (Temurin) — `JAVA_HOME` apuntando al JDK del proyecto (`.jdk/...`).
@@ -42,7 +45,7 @@ SPARK_UI=true SPARK_UI_ESPERA=600 .venv/bin/python spark/bronce.py
 ```
 
 Abrí <http://localhost:4040> mientras el proceso sigue vivo. Guía completa
-(pestañas, métricas y videos): [`docs/spark-ui.md`](docs/spark-ui.md).
+(pestañas, métricas y videos): [`docs/aprendizaje/herramienta-spark-ui.md`](docs/aprendizaje/herramienta-spark-ui.md).
 
 ### Verificar (time travel)
 

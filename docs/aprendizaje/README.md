@@ -1,0 +1,20 @@
+# Aprendizaje: qué se aprende en cada etapa
+
+Notas de estudio del piloto medallón, escritas mientras se construye. Cada archivo
+explica **qué hace** una parte del pipeline, **por qué** se hizo así y **qué conceptos**
+de ingeniería de datos aparecen. Los datos son 100% ficticios (UNRE).
+
+## Índice
+
+| Archivo | Tema |
+|---|---|
+| [etapa-03-bronce-cargas-cortadas.md](etapa-03-bronce-cargas-cortadas.md) | Bronce: transacciones de Delta y reparación de cargas cortadas |
+| [etapa-04-plata-y-cuarentena.md](etapa-04-plata-y-cuarentena.md) | Plata: tipos seguros, reglas de calidad y patrón de cuarentena |
+| [herramienta-spark-ui.md](herramienta-spark-ui.md) | Interfaz web de Spark: jobs, etapas, tareas y planes |
+
+## Convención
+
+- Un archivo por etapa (`etapa-NN-tema.md`) o por herramienta (`herramienta-nombre.md`).
+- Cada archivo tiene: qué se hizo, conceptos, decisiones de diseño y cómo comprobarlo.
+- Al agregar un archivo, sumarlo a la tabla del índice.
+- Nada que identifique instituciones reales: solo la universidad ficticia.
