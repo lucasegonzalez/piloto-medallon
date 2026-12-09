@@ -7,11 +7,15 @@ Reglas de la capa bronce:
 - Columnas técnicas agregadas: _ingested_at, _source_file, _file_sha256, _batch_id.
 - Manifiesto Delta en lakehouse/bronce/_manifiesto.
 - Idempotente por sha256: si el archivo ya se cargó, se saltea (no duplica).
+- Reparación de cargas cortadas: si la tabla ya tiene filas con ese sha256 pero
+  falta en el manifiesto, no se vuelve a agregar: se completa el manifiesto
+  ("REPARADO").
 - pagos.csv y pagos_2025_12.csv comparten la tabla bronce_pagos (batches distintos).
 
 Uso:
     .venv/bin/python spark/bronce.py
     SPARK_MASTER=local[1] .venv/bin/python spark/bronce.py   # si falta memoria
+    SPARK_UI=true SPARK_UI_ESPERA=900 .venv/bin/python spark/bronce.py  # interfaz en :4040
 """
 from __future__ import annotations
 
@@ -96,6 +100,32 @@ def sha_cargados(spark: SparkSession) -> set[str]:
     return set()
 
 
+def registrar_en_manifiesto(spark: SparkSession, fname: str, sha: str, filas: int,
+                            fecha: datetime, batch: str) -> None:
+    man = spark.createDataFrame(
+        [(fname, sha, filas, os.path.getsize(ORIGEN / fname), fecha, batch)],
+        schema=MANIF_SCHEMA,
+    )
+    man.coalesce(1).write.format("delta").mode("append").save(str(MANIFIESTO))
+
+
+def filas_ya_en_tabla(spark: SparkSession, destino: str, sha: str):
+    """Cuenta las filas de la tabla destino que vinieron de este archivo (por sha256).
+
+    Devuelve (filas, batch, fecha). Si la tabla no existe o no hay filas: (0, None, None).
+    """
+    p = BRONCE / destino
+    if not DeltaTable.isDeltaTable(spark, str(p)):
+        return 0, None, None
+    r = (spark.read.format("delta").load(str(p))
+         .where(F.col("_file_sha256") == sha)
+         .agg(F.count("*").alias("n"),
+              F.max("_batch_id").alias("batch"),
+              F.max("_ingested_at").alias("fecha"))
+         .first())
+    return r["n"], r["batch"], r["fecha"]
+
+
 def cargar(spark: SparkSession, fname: str, sha: str, ya_cargados: set[str]) -> bool:
     """Carga un archivo si su sha256 no fue cargado. Devuelve True si cargó."""
     path = ORIGEN / fname
@@ -110,6 +140,20 @@ def cargar(spark: SparkSession, fname: str, sha: str, ya_cargados: set[str]) -> 
           .csv(str(path)))
     filas = df.count()
 
+    # Carga cortada: las filas ya están en la tabla pero falta el manifiesto.
+    # Delta escribe cada append de forma atómica (todo o nada), así que si hay
+    # filas con este sha256, el archivo entró completo: solo falta registrarlo.
+    en_tabla, batch_previo, fecha_previa = filas_ya_en_tabla(spark, destino, sha)
+    if en_tabla > 0:
+        if en_tabla != filas:
+            print(f"ATENCIÓN  {fname}: la tabla tiene {en_tabla} filas de este archivo "
+                  f"y el CSV tiene {filas}. Revisar a mano.")
+        registrar_en_manifiesto(spark, fname, sha, en_tabla, fecha_previa, batch_previo)
+        ya_cargados.add(sha)
+        print(f"REPARADO  {fname:<22} {en_tabla:>6} filas ya estaban en {destino}; "
+              f"se completó el manifiesto (batch {batch_previo})")
+        return False
+
     batch = datetime.now().strftime("%Y%m%dT%H%M%S") + "-" + uuid.uuid4().hex[:8]
     ingested_at = datetime.now()
     df_out = (df
@@ -120,11 +164,12 @@ def cargar(spark: SparkSession, fname: str, sha: str, ya_cargados: set[str]) -> 
 
     df_out.coalesce(1).write.format("delta").mode("append").save(str(BRONCE / destino))
 
-    man = spark.createDataFrame(
-        [(fname, sha, filas, os.path.getsize(path), ingested_at, batch)],
-        schema=MANIF_SCHEMA,
-    )
-    man.coalesce(1).write.format("delta").mode("append").save(str(MANIFIESTO))
+    # Prueba de fallas: BRONCE_SIMULAR_CORTE=alumnos.csv corta la corrida justo
+    # después de escribir la tabla y antes del manifiesto.
+    if os.environ.get("BRONCE_SIMULAR_CORTE") == fname:
+        raise RuntimeError(f"CORTE SIMULADO después de escribir {destino} y antes del manifiesto")
+
+    registrar_en_manifiesto(spark, fname, sha, filas, ingested_at, batch)
 
     ya_cargados.add(sha)
     print(f"CARGADO   {fname:<22} {filas:>6} filas -> {destino}  (batch {batch})")
