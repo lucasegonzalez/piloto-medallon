@@ -18,6 +18,7 @@ from __future__ import annotations
 import hashlib
 import os
 import sys
+import time
 import uuid
 from datetime import datetime
 from pathlib import Path
@@ -69,7 +70,7 @@ def build_spark() -> SparkSession:
         .config("spark.sql.catalog.spark_catalog",
                 "org.apache.spark.sql.delta.catalog.DeltaCatalog")
         .config("spark.sql.warehouse.dir", str(LAKEHOUSE / "spark-warehouse"))
-        .config("spark.ui.enabled", "false")
+        .config("spark.ui.enabled", os.environ.get("SPARK_UI", "false"))
     )
     spark = configure_spark_with_delta_pip(builder).getOrCreate()
     spark.sparkContext.setLogLevel("WARN")
@@ -152,6 +153,10 @@ def main() -> None:
             if DeltaTable.isDeltaTable(spark, str(p)):
                 print(f"  {t:<18} {spark.read.format('delta').load(str(p)).count():>7} filas")
     finally:
+        espera = int(os.environ.get("SPARK_UI_ESPERA", "0"))
+        if espera:
+            print(f"Interfaz en http://localhost:4040 durante {espera} s...", flush=True)
+            time.sleep(espera)
         spark.stop()
 
 
