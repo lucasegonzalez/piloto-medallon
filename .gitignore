@@ -7,6 +7,9 @@ __pycache__/
 # Project-local toolchains (no admin)
 .jdk/
 
+# Engram (memoria local de asistentes)
+.engram/
+
 # Airflow (standalone, SQLite)
 .airflow/
 airflow.db

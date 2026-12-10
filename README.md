@@ -81,6 +81,21 @@ batches: `bronce_pagos` tiene la versión 0 con 19.788 filas y la versión 1 con
   `_file_sha256`, `_ingested_at`.
 - Los alumnos duplicados "tipo Splink" (mismo DNI, nombre mal escrito) quedan en
   plata: acá solo se normaliza el DNI; se resuelven en la etapa 8.
+- Las **reglas de negocio** (columna, condición y umbral) no viven en el código:
+  se definen en Vigía datos y se copian a `gobierno/reglas_plata.json` con
+  `gobierno/leer_reglas.py`. `spark/plata.py` lee ese archivo en cada corrida.
+
+### Reglas de negocio (desde Vigía datos)
+
+```bash
+.venv/bin/python gobierno/leer_reglas.py
+```
+
+Lee `metadatos.json` de la carpeta de Vigía **en solo lectura** y escribe
+`gobierno/reglas_plata.json` (10 reglas: 5 de `plata_alumnos`, 3 de
+`plata_facturas`, 2 de `plata_pagos`). Ese JSON se versiona: deja registro de qué
+reglas estaban vigentes y de dónde salieron. Para cambiar una regla se cambia en
+Vigía y se vuelve a correr el comando.
 
 ### Ejecutar
 

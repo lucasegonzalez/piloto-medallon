@@ -3,7 +3,9 @@
 
 Comprueba tres cosas:
 1. Conservación: filas de bronce (último batch) = plata + cuarentena, por tabla.
-2. Cada error sembrado aparece en cuarentena exactamente las veces esperadas.
+2. Cada error sembrado aparece en cuarentena exactamente las veces esperadas,
+   atrapado por la regla que corresponde (de Vigía datos o mecánica). Si falta
+   una regla en Vigía, su conteo da 0 y el control falla.
 3. Ningún otro código de error aparece (si aparece, una regla atrapó filas
    buenas: es un falso positivo).
 Además, los duplicados "tipo Splink" tienen que seguir en plata (mismo DNI
@@ -33,11 +35,13 @@ ERRORES_JSON = BASE / "origen" / "errores_sembrados.json"
 
 # (tabla, código de regla en plata) -> clave en errores_sembrados.json
 ESPERADOS = {
-    ("alumnos", "apellido_vacio"): "vacios_en_campos_obligatorios",
-    ("alumnos", "fecha_nacimiento_invalida"): "fechas_mal_formateadas",
-    ("alumnos", "email_invalido"): "emails_mal_formados",
+    # reglas de negocio, definidas en Vigía datos
+    ("alumnos", "vigia:apellido:condicion"): "vacios_en_campos_obligatorios",
+    ("alumnos", "vigia:email:formato"): "emails_mal_formados",
+    ("facturas", "vigia:monto:condicion"): "montos_negativos",
+    # reglas mecánicas, en spark/plata.py
+    ("alumnos", "fecha_nacimiento_no_convertible"): "fechas_mal_formateadas",
     ("alumnos", "carrera_inexistente"): "alumnos_carrera_inexistente",
-    ("facturas", "monto_no_positivo"): "montos_negativos",
     ("facturas", "duplicado_exacto"): "filas_duplicadas_exactas",
     ("pagos", "factura_inexistente"): "pagos_factura_inexistente",
 }

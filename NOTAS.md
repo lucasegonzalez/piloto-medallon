@@ -30,6 +30,14 @@
   y duplicados Splink que siguen en plata. Verificado: 15/15/0, 2020/1860/160,
   24240/23640/600, 21562/21139/423; `validar_plata.py` → "todo coincide", exit=0;
   `DESCRIBE HISTORY` de `plata_alumnos` con versiones 0 y 1.
+- **Etapa 5 — Gobernanza con Vigía datos**: las reglas de negocio dejan de estar
+  en el código. `gobierno/exportar_estructura.py` (paso 1) exporta la estructura
+  al formato que Vigía espera (12 objetos, 140 columnas, dos `.xlsx`).
+  `gobierno/leer_reglas.py` (paso 2) lee `metadatos.json` de Vigía en solo lectura
+  y escribe `gobierno/reglas_plata.json` (10 reglas: 5 / 3 / 2);
+  `spark/plata.py` las aplica en cada corrida (`Reglas de negocio desde Vigía
+  datos: 10`) y `validar_plata.py` reporta los códigos `vigia:...`. Verificado:
+  mismos conteos de siempre y "todo coincide", exit=0.
 
 ## Problema: versión de Python en driver vs workers
 

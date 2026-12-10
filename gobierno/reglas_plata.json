@@ -1,0 +1,136 @@
+{
+  "esquema": "piloto-medallon/reglas-plata/v1",
+  "origen": "Vigía datos · metadatos.json (carpeta vigia-prueba)",
+  "leido": "2026-12-10T17:46:59+00:00",
+  "vistas": {
+    "plata_alumnos": {
+      "responsables": {
+        "dueno": "Secretaría Académica",
+        "referente": "Bedelía",
+        "custodio": "Equipo de datos"
+      },
+      "columnas": {
+        "apellido": [
+          {
+            "id": "r-76d072",
+            "tipo": "condicion",
+            "umbral": 95,
+            "condicion": "apellido IS NOT NULL AND apellido <> ''",
+            "descripcion": "Condición: apellido IS NOT NULL AND apellido <> ''"
+          }
+        ],
+        "dni": [
+          {
+            "id": "r-286775",
+            "tipo": "formato",
+            "umbral": 98,
+            "formato": "dni",
+            "descripcion": "Formato: dni"
+          }
+        ],
+        "email": [
+          {
+            "id": "r-f82bb4",
+            "tipo": "formato",
+            "umbral": 98,
+            "formato": "email",
+            "descripcion": "Formato: email"
+          }
+        ],
+        "fecha_ingreso": [
+          {
+            "id": "r-4c1c75",
+            "tipo": "rango",
+            "umbral": 99,
+            "min": "1900-01-01",
+            "sin_futuro": true,
+            "descripcion": "Rango: desde 1900-01-01; no puede ser una fecha futura"
+          }
+        ],
+        "fecha_nacimiento": [
+          {
+            "id": "r-8c65eb",
+            "tipo": "rango",
+            "umbral": 99,
+            "min": "1900-01-01",
+            "sin_futuro": true,
+            "descripcion": "Rango: desde 1900-01-01; no puede ser una fecha futura"
+          }
+        ]
+      }
+    },
+    "plata_carreras": {
+      "responsables": {
+        "dueno": "Secretaría Académica",
+        "referente": "",
+        "custodio": ""
+      },
+      "columnas": {}
+    },
+    "plata_facturas": {
+      "responsables": {
+        "dueno": "Tesorería",
+        "referente": "Cobranzas",
+        "custodio": "Equipo de datos"
+      },
+      "columnas": {
+        "fecha_emision": [
+          {
+            "id": "r-d1b7e7",
+            "tipo": "rango",
+            "umbral": 99,
+            "min": "1900-01-01",
+            "sin_futuro": true,
+            "descripcion": "Rango: desde 1900-01-01; no puede ser una fecha futura"
+          }
+        ],
+        "monto": [
+          {
+            "id": "r-2af84a",
+            "tipo": "condicion",
+            "umbral": 95,
+            "condicion": "monto > 0",
+            "descripcion": "Condición: monto > 0"
+          }
+        ],
+        "vencimiento": [
+          {
+            "id": "r-f8dcf3",
+            "tipo": "rango",
+            "umbral": 99,
+            "min": "1900-01-01",
+            "descripcion": "Rango: desde 1900-01-01"
+          }
+        ]
+      }
+    },
+    "plata_pagos": {
+      "responsables": {
+        "dueno": "Tesorería",
+        "referente": "Cobranzas",
+        "custodio": "Equipo de datos"
+      },
+      "columnas": {
+        "fecha": [
+          {
+            "id": "r-eb061b",
+            "tipo": "rango",
+            "umbral": 99,
+            "min": "1900-01-01",
+            "sin_futuro": true,
+            "descripcion": "Rango: desde 1900-01-01; no puede ser una fecha futura"
+          }
+        ],
+        "monto": [
+          {
+            "id": "r-d3e620",
+            "tipo": "condicion",
+            "umbral": 95,
+            "condicion": "monto > 0",
+            "descripcion": "Condición: monto > 0"
+          }
+        ]
+      }
+    }
+  }
+}
