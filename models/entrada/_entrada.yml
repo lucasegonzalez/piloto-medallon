@@ -1,0 +1,22 @@
+version: 2
+
+# ENTRADA: lo que llegó en la última carga de bronce, convertido a los tipos y
+# nombres de plata, SIN separar nada. Es plata + cuarentena juntas.
+#
+# Para qué sirve: medir las reglas de Vigía en plata da 100 % siempre (Spark ya
+# sacó lo que no cumple). Lo que le interesa al área es cuánto de lo que LLEGA
+# cumple, y si eso está por encima del umbral que fijó. Eso se mide acá.
+#
+# Las columnas texto_<col> guardan el texto original (con trim) de las columnas
+# que se convierten: sirven para contar "ilegibles" (había texto pero no se pudo
+# convertir).
+
+models:
+  - name: entrada_carreras
+    description: Última carga de carreras, tipada como plata_carreras.
+  - name: entrada_alumnos
+    description: Última carga de alumnos, tipada como plata_alumnos.
+  - name: entrada_facturas
+    description: Última carga de facturas, tipada como plata_facturas.
+  - name: entrada_pagos
+    description: Última carga de pagos, tipada como plata_pagos.

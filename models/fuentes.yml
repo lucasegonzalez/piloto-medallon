@@ -1,0 +1,98 @@
+version: 2
+
+# Las tablas Delta del lakehouse, vistas desde dbt (DuckDB las lee con delta_scan).
+# Las escribe Spark (spark/bronce.py y spark/plata.py); dbt solo las lee.
+#
+# Acá están las pruebas MECÁNICAS de plata (claves y cruces). Las reglas de
+# NEGOCIO no se escriben acá: vienen de Vigía datos (macros/generado_reglas_vigia.sql)
+# y las prueban tests/vigia_*.sql.
+
+sources:
+  - name: bronce
+    description: Todo lo que llegó de los sistemas de origen, tal cual, con cada carga (batch).
+    meta:
+      external_location: "{{ var('lector') }}('{{ var('lakehouse') }}/bronce/{name}{{ var('sufijo') }}')"
+    tables:
+      - name: bronce_carreras
+      - name: bronce_alumnos
+      - name: bronce_facturas
+      - name: bronce_pagos
+
+  - name: plata
+    description: Filas válidas y tipadas. Lo que van a usar oro y los tableros.
+    meta:
+      external_location: "{{ var('lector') }}('{{ var('lakehouse') }}/plata/{name}{{ var('sufijo') }}')"
+    tables:
+      - name: plata_carreras
+        columns:
+          - name: carrera_id
+            data_tests: [not_null, unique]
+          - name: nombre
+            data_tests: [not_null, unique]
+
+      - name: plata_alumnos
+        columns:
+          - name: legajo
+            data_tests: [not_null, unique]
+          - name: carrera_id
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('plata', 'plata_carreras')
+                    field: carrera_id
+          - name: dni
+            description: >
+              Una persona debería tener un solo legajo. Hoy hay 20 DNI repetidos
+              (alumnos cargados dos veces con el nombre mal escrito). Se conocen y
+              se resuelven más adelante (resolución de entidades), por eso avisa
+              sin frenar.
+            data_tests:
+              - unique:
+                  config:
+                    severity: warn
+
+      - name: plata_facturas
+        columns:
+          - name: nro_factura
+            data_tests: [not_null, unique]
+          - name: legajo
+            description: >
+              Facturas de alumnos que quedaron en cuarentena. Spark no las saca
+              (la factura en sí es válida), pero oro tiene que decidir qué hacer
+              con ellas. Avisa sin frenar.
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: source('plata', 'plata_alumnos')
+                    field: legajo
+                  config:
+                    severity: warn
+
+      - name: plata_pagos
+        columns:
+          - name: nro_pago
+            data_tests: [not_null, unique]
+          - name: nro_factura
+            description: >
+              Pagos de facturas que existen pero quedaron en cuarentena (por
+              ejemplo, monto negativo). No son huérfanos de origen, pero en plata
+              no tienen su factura. Avisa sin frenar.
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('plata', 'plata_facturas')
+                    field: nro_factura
+                  config:
+                    severity: warn
+
+  - name: cuarentena
+    description: Filas que no pasaron alguna regla, tal cual vinieron, con dq_errors.
+    meta:
+      external_location: "{{ var('lector') }}('{{ var('lakehouse') }}/plata/{name}{{ var('sufijo') }}')"
+    tables:
+      - name: cuarentena_carreras
+      - name: cuarentena_alumnos
+      - name: cuarentena_facturas
+      - name: cuarentena_pagos

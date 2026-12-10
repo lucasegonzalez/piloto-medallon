@@ -11,6 +11,7 @@ de ingeniería de datos aparecen. Los datos son 100% ficticios (UNRE).
 | [etapa-03-bronce-cargas-cortadas.md](etapa-03-bronce-cargas-cortadas.md) | Bronce: transacciones de Delta y reparación de cargas cortadas |
 | [etapa-04-plata-y-cuarentena.md](etapa-04-plata-y-cuarentena.md) | Plata: tipos seguros, reglas de calidad y patrón de cuarentena |
 | [etapa-05-ciclo-con-vigia.md](etapa-05-ciclo-con-vigia.md) | Etapa 5: el ciclo de la gobernanza (Vigía datos → reglas → pipeline) |
+| [etapa-06-calidad-con-dbt.md](etapa-06-calidad-con-dbt.md) | Etapa 6: dbt mide las reglas de Vigía (contrato, umbral, reconciliación) y devuelve la Consulta 5 |
 | [herramienta-spark-ui.md](herramienta-spark-ui.md) | Interfaz web de Spark: jobs, etapas, tareas y planes |
 
 ## Convención

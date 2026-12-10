@@ -8,9 +8,11 @@ etapa, por qué, y qué conceptos de ingeniería de datos aparecen.
 
 ## Requisitos
 
-- Java 17 (Temurin) — `JAVA_HOME` apuntando al JDK del proyecto (`.jdk/...`).
+- Java 17 (Temurin) en `.jdk/`. Los scripts de Spark lo encuentran solos
+  (`spark/entorno.py`); si `JAVA_HOME` ya está definido, usan ese.
 - Python 3.12 en `.venv` con `pyspark 3.5.10` y `delta-spark 3.3.3`.
-- DuckDB `1.4.3` en `.venv` (con `openpyxl`) para el exportador de estructura.
+- DuckDB `1.4.3` en `.venv` (con `openpyxl`) para los exportadores a Vigía, y
+  `dbt-duckdb` para la etapa de calidad.
   Se fija en 1.4.3 porque en la rama 2.x no se publica la extensión `delta` para
   macOS Intel (`osx_amd64`): `INSTALL delta` devuelve HTTP 404.
 - Generar los datos primero: `python generar_datos.py` (crea los CSV en `origen/`).
@@ -31,13 +33,13 @@ etapa, por qué, y qué conceptos de ingeniería de datos aparecen.
 ### Ejecutar
 
 ```bash
-export JAVA_HOME="$PWD/.jdk/jdk-17.0.21.1+2/Contents/Home"
 .venv/bin/python spark/bronce.py
 # si falta memoria (8 GB): SPARK_MASTER=local[1] .venv/bin/python spark/bronce.py
 ```
 
-El script fija `PYSPARK_PYTHON`/`PYSPARK_DRIVER_PYTHON` al intérprete del venv
-(evita el choque con el `python3` 3.9 del sistema en macOS).
+`spark/entorno.py` fija `PYSPARK_PYTHON`/`PYSPARK_DRIVER_PYTHON` al intérprete del
+venv (evita el choque con el `python3` 3.9 del sistema en macOS) y `JAVA_HOME` al
+JDK de `.jdk/` si no está definido.
 
 ### Interfaz web de Spark (opcional)
 
@@ -95,12 +97,12 @@ Lee `metadatos.json` de la carpeta de Vigía **en solo lectura** y escribe
 `gobierno/reglas_plata.json` (10 reglas: 5 de `plata_alumnos`, 3 de
 `plata_facturas`, 2 de `plata_pagos`). Ese JSON se versiona: deja registro de qué
 reglas estaban vigentes y de dónde salieron. Para cambiar una regla se cambia en
-Vigía y se vuelve a correr el comando.
+Vigía y se vuelve a correr el comando. Al terminar genera también
+`macros/generado_reglas_vigia.sql`, las mismas reglas para dbt (no se edita a mano).
 
 ### Ejecutar
 
 ```bash
-export JAVA_HOME="$PWD/.jdk/jdk-17.0.21.1+2/Contents/Home"
 .venv/bin/python spark/plata.py
 # si falta memoria (8 GB): SPARK_MASTER=local[1] .venv/bin/python spark/plata.py
 # con interfaz web: SPARK_UI=true SPARK_UI_ESPERA=900 .venv/bin/python spark/plata.py
@@ -126,3 +128,30 @@ pagos     leídas  21562 | plata  21139 | cuarentena   423
 
 Al volver a correr `plata.py`, `DESCRIBE HISTORY` sobre `plata_alumnos` muestra
 la versión 0 y la versión 1 (ambas `WRITE`).
+
+## Calidad con dbt (vuelta a Vigía datos)
+
+dbt lee las tablas Delta en su lugar (`delta_scan`, ver `models/fuentes.yml`) y
+mide las reglas de Vigía:
+
+- `models/entrada/`: la última carga de bronce con los tipos de plata, sin separar
+  (plata + cuarentena). Sobre esto se mide cuánto de lo que **llega** cumple.
+- `models/calidad/`: los conteos de la Consulta 5 de Vigía (columnas, cruces,
+  tablas y reglas) en `calidad.consulta5_vigia`.
+- Pruebas: `tests/vigia_contrato_plata.sql` (plata cumple todas las reglas),
+  `tests/vigia_umbral_entrada.sql` (lo que llega supera el umbral del área),
+  `tests/vigia_reconciliacion.sql` (dbt y Spark cuentan lo mismo) y las mecánicas
+  de `models/fuentes.yml`.
+
+### Ejecutar
+
+```bash
+.venv/bin/dbt run
+.venv/bin/dbt test          # esperado: PASS=18 WARN=3 ERROR=0
+.venv/bin/python gobierno/exportar_calidad.py
+```
+
+`exportar_calidad.py` escribe `gobierno/exportes/consulta5_calidad.xlsx` (42 filas)
+y muestra cada regla contra su umbral. En Vigía: "Cargar archivo" y elegir ese
+Excel. Explicación completa:
+[`docs/aprendizaje/etapa-06-calidad-con-dbt.md`](docs/aprendizaje/etapa-06-calidad-con-dbt.md).

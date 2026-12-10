@@ -1,0 +1,20 @@
+version: 2
+
+# CALIDAD: lo que dbt mide para devolverle a Vigía datos (Consulta 5).
+# Todo se mide sobre lo que LLEGA (modelos entrada_*) y se atribuye a la vista
+# de plata a la que va, que es como Vigía conoce las tablas.
+
+models:
+  - name: calidad_columnas
+    description: Vacíos, distintos e ilegibles de cada columna (completitud, unicidad, validez).
+  - name: calidad_cruces
+    description: Valores sin su fila en la tabla principal, en lo que llega (integridad).
+  - name: calidad_tablas
+    description: Filas de cada tabla de plata y días desde su última carga (volumen, frescura).
+  - name: calidad_reglas
+    description: Cada regla de Vigía medida sobre lo que llega, con su umbral.
+    columns:
+      - name: referencia
+        data_tests: [not_null, unique]
+  - name: consulta5_vigia
+    description: La planilla de la Consulta 5, lista para exportar a Vigía.

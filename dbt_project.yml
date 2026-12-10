@@ -13,6 +13,24 @@ clean-targets:
   - "target"
   - "dbt_packages"
 
+vars:
+  # Dónde está el lakehouse y con qué función se lee cada tabla.
+  # En la Mac: delta_scan('lakehouse/plata/plata_alumnos').
+  # Un entorno sin la extensión delta puede leer Parquet pasando:
+  #   --vars '{lector: read_parquet, sufijo: "/*.parquet"}'
+  lakehouse: lakehouse
+  lector: delta_scan
+  sufijo: ""
+
 models:
   piloto_medallon:
     +materialized: view
+    entrada:
+      +schema: entrada
+    calidad:
+      +schema: calidad
+      +materialized: table
+
+flags:
+  # No mandar estadísticas de uso a dbt Labs.
+  send_anonymous_usage_stats: false

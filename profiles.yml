@@ -6,3 +6,6 @@ piloto_medallon:
       path: piloto_medallon.duckdb
       schema: main
       threads: 2
+      # dbt lee las tablas Delta del lakehouse con delta_scan (etapa 6).
+      extensions:
+        - delta

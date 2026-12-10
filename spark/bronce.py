@@ -27,11 +27,11 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 
-# Spark lanza los workers con el intérprete de PYSPARK_PYTHON. Si no se fija,
-# usa el `python3` del PATH (en macOS Monterey = 3.9) y choca con el driver 3.12.
-# Forzamos que workers y driver usen el mismo intérprete del venv.
-os.environ.setdefault("PYSPARK_PYTHON", sys.executable)
-os.environ.setdefault("PYSPARK_DRIVER_PYTHON", sys.executable)
+# Spark lanza los workers con el intérprete de PYSPARK_PYTHON (si no, usaría el
+# python3 del sistema, 3.9 en Monterey). entorno.py lo fija y, si existe .jdk/,
+# también JAVA_HOME.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import entorno  # noqa: E402,F401  (PYSPARK_PYTHON y JAVA_HOME del proyecto)
 
 from delta import configure_spark_with_delta_pip
 from delta.tables import DeltaTable

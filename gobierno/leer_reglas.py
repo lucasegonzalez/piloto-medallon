@@ -7,7 +7,9 @@ metadatos.json, dentro de su carpeta de datos. Este script:
 1. Lee ese archivo en SOLO LECTURA: nunca escribe en la carpeta de Vigía.
 2. Se queda con las vistas de plata (plata_*) y sus reglas.
 3. Escribe gobierno/reglas_plata.json, que es lo que usa spark/plata.py para
-   decidir qué va a cuarentena, y lo que va a usar dbt para medir (etapa 6).
+   decidir qué va a cuarentena.
+4. Genera macros/generado_reglas_vigia.sql (gobierno/generar_dbt.py), que es
+   lo que usa dbt para probar y medir esas mismas reglas (etapa 6).
 
 reglas_plata.json se versiona en el repo: muestra qué reglas estaban vigentes
 y de dónde salieron. Para cambiar una regla se cambia en Vigía y se vuelve a
@@ -114,6 +116,10 @@ def main() -> None:
                 total += 1
                 print(f"   {col:<18} {r['descripcion']}  · umbral {r['umbral']}%")
     print(f"\n{total} reglas -> {SALIDA.relative_to(BASE)}")
+
+    # Las mismas reglas, para dbt (etapa 6).
+    import generar_dbt
+    generar_dbt.main()
 
 
 if __name__ == "__main__":

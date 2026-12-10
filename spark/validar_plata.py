@@ -23,8 +23,8 @@ import os
 import sys
 from pathlib import Path
 
-os.environ.setdefault("PYSPARK_PYTHON", sys.executable)
-os.environ.setdefault("PYSPARK_DRIVER_PYTHON", sys.executable)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import entorno  # noqa: E402,F401  (PYSPARK_PYTHON y JAVA_HOME del proyecto)
 
 from pyspark.sql import functions as F
 

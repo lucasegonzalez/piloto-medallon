@@ -30,3 +30,9 @@ El piloto usa Vigía datos (`~/Developer/vigia-datos`) para documentar y goberna
 catálogo de tableros. Se levanta siempre con `FARO_PRIVADO` y `FARO_BLOBS`
 apuntando a `~/Developer/vigia-prueba` y `PORT=4180`; nunca con la carpeta de datos
 por defecto ni con otra copia.
+
+Las reglas de negocio vienen de Vigía: `gobierno/reglas_plata.json` y
+`macros/generado_reglas_vigia.sql` se generan con `gobierno/leer_reglas.py` y no se
+editan a mano. Si se cambia cómo se traduce una regla, cambiarlo en los dos lados
+(`spark/plata.py` y `macros/reglas_vigia.sql`); `tests/vigia_reconciliacion.sql`
+avisa si dejan de coincidir.
