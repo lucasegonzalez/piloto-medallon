@@ -23,3 +23,10 @@ Reglas de mantenimiento:
   comprobarlo.
 - Los datos son ficticios: no incluir nombres de instituciones reales ni datos
   personales.
+
+## Herramienta de gobernanza
+
+El piloto usa Vigía datos (`~/Developer/vigia-datos`) para documentar y gobernar el
+catálogo de tableros. Se levanta siempre con `FARO_PRIVADO` y `FARO_BLOBS`
+apuntando a `~/Developer/vigia-prueba` y `PORT=4180`; nunca con la carpeta de datos
+por defecto ni con otra copia.

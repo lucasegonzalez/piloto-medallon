@@ -10,6 +10,9 @@ etapa, por qué, y qué conceptos de ingeniería de datos aparecen.
 
 - Java 17 (Temurin) — `JAVA_HOME` apuntando al JDK del proyecto (`.jdk/...`).
 - Python 3.12 en `.venv` con `pyspark 3.5.10` y `delta-spark 3.3.3`.
+- DuckDB `1.4.3` en `.venv` (con `openpyxl`) para el exportador de estructura.
+  Se fija en 1.4.3 porque en la rama 2.x no se publica la extensión `delta` para
+  macOS Intel (`osx_amd64`): `INSTALL delta` devuelve HTTP 404.
 - Generar los datos primero: `python generar_datos.py` (crea los CSV en `origen/`).
 
 ## Capa bronce
