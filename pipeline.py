@@ -14,7 +14,7 @@ Pasos:
   7. dbt: probar        dbt test
   8. Excel de calidad   gobierno/exportar_calidad.py
   9. Estructura         gobierno/exportar_estructura.py (consultas 1, 2 y 3 para Vigía)
- 10. Documentación      dbt docs generate (la página web de dbt: recorrido.py docs)
+ 10. Documentación      dbt docs generate en target/docs (la página web de dbt: recorrido.py docs)
 
 Si un paso falla, se detiene ahí, salvo las pruebas de dbt: si fallan, igual se
 exporta el Excel (Vigía tiene que enterarse justamente cuando la calidad es
@@ -51,7 +51,9 @@ PASOS = [
     ("dbt: probar", [DBT, "test"], "sigue"),
     ("Excel de calidad", [PY, "gobierno/exportar_calidad.py"], "frena"),
     ("Estructura para Vigía", [PY, "gobierno/exportar_estructura.py"], "frena"),
-    ("Documentación de dbt", [DBT, "docs", "generate"], "sigue"),
+    # En su propia carpeta (target/docs): si no, pisa target/run_results.json y
+    # estado.py pierde el resultado de dbt test.
+    ("Documentación de dbt", [DBT, "docs", "generate", "--target-path", "target/docs"], "sigue"),
 ]
 
 

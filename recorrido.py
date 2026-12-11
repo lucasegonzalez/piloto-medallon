@@ -29,14 +29,15 @@ VIGIA = "http://localhost:4180"
 def docs() -> None:
     """dbt arma una página web con cada tabla, su linaje, sus pruebas y la definición de la métrica."""
     print("Armando la documentación de dbt (dbt docs generate)…", flush=True)
-    if subprocess.call([DBT, "docs", "generate"], cwd=BASE) != 0:
+    # target/docs: así no pisa target/run_results.json, que estado.py usa para saber cómo salió dbt test.
+    if subprocess.call([DBT, "docs", "generate", "--target-path", "target/docs"], cwd=BASE) != 0:
         sys.exit("No se pudo generar la documentación: ¿corriste pipeline.py antes?")
     print("\nAbriendo http://localhost:8081 (se abre sola en el navegador). Para cerrarla: Ctrl+C.\n"
           "Qué mirar:\n"
           "  - Abajo a la derecha, el botón azul de linaje: el grafo bronce -> plata -> entrada -> calidad -> oro.\n"
           "  - Proyecto -> models -> oro -> oro_deuda_vencida_por_alumno: la definición del glosario de Vigía.\n"
           "  - En cada tabla, la pestaña de columnas y las pruebas que tiene.\n", flush=True)
-    subprocess.call([DBT, "docs", "serve", "--port", "8081"], cwd=BASE)
+    subprocess.call([DBT, "docs", "serve", "--port", "8081", "--target-path", "target/docs"], cwd=BASE)
 
 
 def tablas() -> None:
