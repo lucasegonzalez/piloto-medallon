@@ -24,6 +24,10 @@ vars:
   lakehouse: ""
   lector: delta_scan
   sufijo: ""
+  # Fecha de corte de las métricas de oro (formato AAAA-MM-DD). Los datos
+  # inventados llegan hasta diciembre de 2025. Otra fecha:
+  #   .venv/bin/dbt run --vars '{fecha_corte: "2025-06-30"}'
+  fecha_corte: "2025-12-31"
 
 models:
   piloto_medallon:
@@ -32,6 +36,9 @@ models:
       +schema: entrada
     calidad:
       +schema: calidad
+      +materialized: table
+    oro:
+      +schema: oro
       +materialized: table
 
 flags:

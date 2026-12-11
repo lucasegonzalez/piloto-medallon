@@ -14,6 +14,7 @@ Para el día a día (qué corro, dónde miro): [`../guia-de-uso.md`](../guia-de-
 | [etapa-04-plata-y-cuarentena.md](etapa-04-plata-y-cuarentena.md) | Plata: tipos seguros, reglas de calidad y patrón de cuarentena |
 | [etapa-05-ciclo-con-vigia.md](etapa-05-ciclo-con-vigia.md) | Etapa 5: el ciclo de la gobernanza (Vigía datos → reglas → pipeline) |
 | [etapa-06-calidad-con-dbt.md](etapa-06-calidad-con-dbt.md) | Etapa 6: dbt mide las reglas de Vigía (contrato, umbral, reconciliación) y devuelve la Consulta 5 |
+| [etapa-07-oro-metrica-certificada.md](etapa-07-oro-metrica-certificada.md) | Etapa 7: oro y la métrica certificada "Deuda vencida por alumno" (glosario de Vigía → dbt) |
 | [herramienta-spark-ui.md](herramienta-spark-ui.md) | Interfaz web de Spark: jobs, etapas, tareas y planes |
 
 ## Convención

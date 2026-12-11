@@ -161,3 +161,17 @@ Desde la carpeta del proyecto (dbt arma la ruta absoluta del lakehouse desde ah�
 y muestra cada regla contra su umbral. En Vigía: "Cargar archivo" y elegir ese
 Excel. Explicación completa:
 [`docs/aprendizaje/etapa-06-calidad-con-dbt.md`](docs/aprendizaje/etapa-06-calidad-con-dbt.md).
+
+## Capa oro (métrica certificada)
+
+`models/oro/` calcula "Deuda vencida por alumno" tal como la definió Tesorería en el
+glosario de Vigía. La definición se trae con `gobierno/leer_glosario.py` (a
+`gobierno/metricas_oro.json`, versionado) y dbt la prueba con `tests/oro_*.sql`. Es
+**certificada** si está acordada en el glosario y pasan las pruebas.
+
+- `oro.oro_deuda_vencida_por_alumno`, `oro.oro_deuda_excluida` y
+  `oro.oro_metrica_deuda_vencida`, en `piloto_medallon.duckdb`.
+- Fecha de corte: variable `fecha_corte` de dbt (por defecto 2025-12-31).
+
+Explicación completa:
+[`docs/aprendizaje/etapa-07-oro-metrica-certificada.md`](docs/aprendizaje/etapa-07-oro-metrica-certificada.md).

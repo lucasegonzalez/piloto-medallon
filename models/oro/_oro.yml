@@ -1,0 +1,33 @@
+version: 2
+
+# ORO: métricas para decidir, calculadas como las definió el área en el glosario
+# de Vigía. La definición vive en Vigía; acá solo se calcula y se prueba.
+# Una métrica es CERTIFICADA cuando está "acordada" en el glosario y pasan todas
+# sus pruebas (las de esta carpeta y tests/oro_*.sql).
+
+models:
+  - name: oro_deuda_vencida_por_alumno
+    description: '{{ doc("deuda_vencida_por_alumno") }}'
+    columns:
+      - name: legajo
+        data_tests: [not_null, unique]
+      - name: deuda_vencida
+        description: Saldo vencido impago del alumno a la fecha de corte.
+        data_tests:
+          - not_null
+          - no_negativo
+      - name: facturas_vencidas_impagas
+        data_tests: [not_null]
+
+  - name: oro_deuda_excluida
+    description: >
+      Lo que la definición deja afuera, informado aparte: facturas vencidas de
+      alumnos que quedaron en cuarentena y pagos de facturas en cuarentena.
+    columns:
+      - name: motivo
+        data_tests: [not_null, unique]
+
+  - name: oro_metrica_deuda_vencida
+    description: >
+      Una fila: la deuda vencida total a la fecha de corte, cuántos alumnos la
+      tienen, cuánto quedó afuera, el área dueña y el estado en el glosario.

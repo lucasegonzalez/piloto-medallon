@@ -13,7 +13,8 @@ formato (DIF) y lo lee vacío. La guía de Vigía datos también pide Excel.
 Cómo:
 1. Registra en DuckDB (piloto_medallon.duckdb) una vista por cada tabla Delta del
    lakehouse, en tres esquemas: bronce, plata y cuarentena. Así DuckDB (y después
-   dbt) leen lo mismo que escribió Spark.
+   dbt) leen lo mismo que escribió Spark. Si dbt ya armó oro (esquema oro de
+   esta misma base), también lo exporta.
 2. Lee information_schema de DuckDB, que tiene las mismas columnas que la Consulta 1
    de SQL Server, y la escribe con los mismos encabezados.
 
@@ -51,6 +52,10 @@ DEPENDENCIAS = {
     "plata_alumnos": ["bronce_alumnos", "plata_carreras"],
     "plata_facturas": ["bronce_facturas"],
     "plata_pagos": ["bronce_pagos", "bronce_facturas"],
+    # oro (dbt, etapa 7): lo que leen los modelos de models/oro/
+    "oro_deuda_vencida_por_alumno": ["plata_alumnos", "plata_facturas", "plata_pagos"],
+    "oro_deuda_excluida": ["plata_alumnos", "plata_facturas", "plata_pagos"],
+    "oro_metrica_deuda_vencida": ["oro_deuda_vencida_por_alumno", "oro_deuda_excluida"],
 }
 
 ENCABEZADOS_1 = ["TABLE_SCHEMA", "TABLE_NAME", "TABLE_TYPE", "COLUMN_NAME", "DATA_TYPE",
@@ -83,6 +88,13 @@ def registrar(con: duckdb.DuckDBPyConnection) -> dict[str, tuple[str, str]]:
             con.execute(f"CREATE OR REPLACE VIEW {esquema}.{nombre} AS "
                         f"SELECT * FROM delta_scan('{ruta.as_posix()}')")
             objetos[nombre] = (esquema, tipo)
+    # Oro no está en el lakehouse: lo arma dbt como tablas dentro de esta misma
+    # base (esquema oro). Para Vigía son objetos de reporte: se exportan como
+    # VIEW y Vigía los reconoce como oro por el prefijo oro_ (Reglas → prefijos
+    # de reporte).
+    for (nombre,) in con.execute("""SELECT table_name FROM information_schema.tables
+                                    WHERE table_schema = 'oro' ORDER BY table_name""").fetchall():
+        objetos[nombre] = ("oro", "VIEW")
     return objetos
 
 
@@ -101,7 +113,7 @@ def main() -> None:
             SELECT table_schema, table_name, column_name, data_type,
                    character_maximum_length, ordinal_position
             FROM information_schema.columns
-            WHERE table_schema IN ('bronce', 'plata', 'cuarentena')
+            WHERE table_schema IN ('bronce', 'plata', 'cuarentena', 'oro')
             ORDER BY table_schema, table_name, ordinal_position
         """).fetchall()
         guardar_excel(SALIDA / "consulta1_estructura.xlsx", ENCABEZADOS_1, [
@@ -113,11 +125,11 @@ def main() -> None:
             for vista, origenes in DEPENDENCIAS.items() if vista in objetos for o in origenes
         ])
 
-        print(f"{'objeto':<22} {'esquema':<11} {'tipo':<11} {'columnas':>8} {'filas':>7}")
+        print(f"{'objeto':<30} {'esquema':<11} {'tipo':<11} {'columnas':>8} {'filas':>7}")
         for nombre, (esquema, tipo) in sorted(objetos.items(), key=lambda x: (x[1][0], x[0])):
             ncol = sum(1 for f in filas if f[1] == nombre)
             n = con.execute(f"SELECT count(*) FROM {esquema}.{nombre}").fetchone()[0]
-            print(f"{nombre:<22} {esquema:<11} {tipo:<11} {ncol:>8} {n:>7}")
+            print(f"{nombre:<30} {esquema:<11} {tipo:<11} {ncol:>8} {n:>7}")
         print(f"\nConsulta 1: {len(filas)} columnas -> {SALIDA / 'consulta1_estructura.xlsx'}")
         print(f"Consulta 2: linaje de {len(DEPENDENCIAS)} vistas -> {SALIDA / 'consulta2_dependencias.xlsx'}")
     finally:

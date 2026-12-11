@@ -37,6 +37,10 @@ editan a mano. Si se cambia cómo se traduce una regla, cambiarlo en los dos lad
 (`spark/plata.py` y `macros/reglas_vigia.sql`); `tests/vigia_reconciliacion.sql`
 avisa si dejan de coincidir.
 
+Las métricas de oro también vienen de Vigía (glosario): `gobierno/metricas_oro.json`,
+`macros/generado_metricas_vigia.sql` y `models/oro/generado_metricas.md` se generan
+con `gobierno/leer_glosario.py` y no se editan a mano.
+
 ## Estado y circuito
 
 `estado.py` (dónde estoy, próximo paso) y `pipeline.py` (correr todo en orden) son

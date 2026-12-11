@@ -10,7 +10,7 @@ Siempre desde la carpeta del proyecto (`~/Developer/piloto-medallon`):
 | Comando | Qué hace |
 |---|---|
 | `.venv/bin/python estado.py` | **¿Dónde estoy?** Muestra cada paso con ✓ (al día), ✗ (viejo o falló) o · (todavía no se puede saber), los avisos de dbt, los hallazgos por decidir en Vigía y el **próximo paso** con el comando exacto. No cambia nada. |
-| `.venv/bin/python pipeline.py` | **Correr todo**, en orden: reglas de Vigía → bronce → plata → validación → dbt run → dbt test → Excel para Vigía. Si un paso falla, frena ahí. Al final muestra el estado. |
+| `.venv/bin/python pipeline.py` | **Correr todo**, en orden: reglas y glosario de Vigía → bronce → plata → validación → dbt run (calidad y oro) → dbt test → Excel de calidad → estructura para Vigía. Si un paso falla, frena ahí. Al final muestra el estado. |
 
 Si no sabés qué hacer, corré `estado.py` y hacé lo que dice en PRÓXIMO PASO.
 
@@ -20,12 +20,14 @@ Si no sabés qué hacer, corré `estado.py` y hacé lo que dice en PRÓXIMO PASO
  VOS, en Vigía                          LA MAC, con pipeline.py
  ─────────────                          ──────────────────────
  1. Definís o cambiás reglas  ───────►  2. leer_reglas.py   trae las reglas al repo
+    y métricas (glosario)                  leer_glosario.py trae las métricas al repo
                                         3. bronce.py        carga los CSV tal cual
                                         4. plata.py         separa válidas y cuarentena
                                            validar_plata.py comprueba los conteos
-                                        5. dbt run          mide lo que llega
+                                        5. dbt run          mide lo que llega y calcula oro
                                            dbt test         prueba plata y el umbral
-                                        6. exportar_calidad.py  arma el Excel
+                                        6. exportar_calidad.py  arma el Excel de calidad
+                                           exportar_estructura.py  consultas 1 y 2
  7. "Cargar archivo" con el Excel ◄──────┘
  8. Mirás los resultados y decidís los hallazgos (Mejoras)
     └── si cambiás una regla, se vuelve al paso 1
@@ -46,6 +48,9 @@ se pasan archivos.
 | Qué fila exacta falló y por qué regla | Tablas de **cuarentena** (consulta abajo) |
 | Los avisos de dbt (facturas de alumnos en cuarentena, etc.) | `estado.py` o la salida de `dbt test`. **Hoy no llegan a Vigía.** |
 | Si plata coincide con los errores sembrados | Salida de `validar_plata.py` (`RESULTADO: todo coincide`) |
+| La deuda vencida y si está certificada | `estado.py` (paso "Oro: métrica") o la tabla `oro.oro_metrica_deuda_vencida` |
+| La deuda de cada alumno | Tabla `oro.oro_deuda_vencida_por_alumno` |
+| La definición de la métrica | Vigía → **Glosario** → "Deuda vencida por alumno" (y `dbt docs`) |
 
 Para ver filas de la cuarentena (necesita haber corrido alguna vez
 `gobierno/exportar_estructura.py`, que crea las vistas en DuckDB):
@@ -68,6 +73,17 @@ c.sql('select legajo, apellido, email, dq_errors from cuarentena.cuarentena_alum
 **…cambié una regla en Vigía** (umbral, condición, una regla nueva).
 `pipeline.py` y después cargá el Excel en Vigía. `estado.py` lo detecta solo: marca
 las reglas, plata y dbt como viejas.
+
+**…cambié la definición de una métrica en el glosario de Vigía.**
+`pipeline.py`. Si la desmarcás como "acordada", el número se sigue calculando pero
+queda **NO certificado** (lo dice `estado.py`).
+
+**…se agregó una tabla nueva** (por ejemplo, las de oro).
+Además del Excel de calidad, cargá en Vigía `consulta1_estructura.xlsx` y
+`consulta2_dependencias.xlsx` (los arma `pipeline.py` en `gobierno/exportes/`).
+
+**…quiero la deuda a otra fecha.**
+`.venv/bin/dbt run --select oro --vars '{fecha_corte: "2025-06-30"}'`.
 
 **…llegó un archivo nuevo a `origen/`.**
 `pipeline.py`. Bronce carga solo lo nuevo (si el archivo ya se cargó, lo saltea).

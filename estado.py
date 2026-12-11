@@ -12,6 +12,8 @@ Un paso queda viejo cuando algo anterior cambió después de que corrió. Por
 ejemplo: cambiaste una regla en Vigía después de la última corrida de plata.
 
 De dónde saca cada dato:
+- Glosario: glosario.json de Vigía (solo la fecha) y gobierno/metricas_oro.json.
+- Oro: la tabla oro.oro_metrica_deuda_vencida y las pruebas de oro de dbt.
 - Reglas: metadatos.json de Vigía (solo la fecha del archivo),
   gobierno/reglas_plata.json y la constancia de la última lectura.
 - Bronce, plata y validación: lakehouse/_estado/*.json (cada script deja
@@ -116,6 +118,24 @@ def paso_reglas(p: Pasos) -> datetime | None:
     return leidas
 
 
+def paso_glosario(p: Pasos) -> None:
+    metricas = leer_json(BASE / "gobierno" / "metricas_oro.json")
+    constancia = leer_json(ESTADO / "leer_glosario.json") or {}
+    leido = fecha_iso(constancia.get("fecha")) or (fecha_iso(metricas.get("leido")) if metricas else None)
+    en_vigia = fecha_archivo(VIGIA_PRIVADO / "glosario.json")
+    comando = f"{PY} gobierno/leer_glosario.py"
+    if not metricas:
+        p.agregar(MAL, "Glosario de Vigía", "todavía no se leyó", comando)
+    elif en_vigia and en_vigia > leido:
+        p.agregar(MAL, "Glosario de Vigía", f"cambió en Vigía el {corto(en_vigia)}, "
+                  f"se leyó el {corto(leido)}", comando)
+    else:
+        m = metricas["metricas"]
+        acordadas = sum(1 for x in m.values() if x.get("estado") == "acordado")
+        p.agregar(OK, "Glosario de Vigía", f"{len(m)} métrica(s), {acordadas} acordada(s), "
+                  f"leído el {corto(leido)}")
+
+
 def paso_bronce(p: Pasos) -> datetime | None:
     csvs = sorted(ORIGEN.glob("*.csv"))
     if not csvs:
@@ -158,6 +178,22 @@ def paso_plata(p: Pasos, bronce: datetime | None) -> datetime | None:
     else:
         p.agregar(OK, "Plata y cuarentena", f"{corto(fecha)}, validada: todo coincide")
     return fecha
+
+
+def medicion_glosario() -> str | None:
+    """Huella del glosario con el que dbt calculó oro por última vez."""
+    if not DUCKDB.exists():
+        return None
+    try:
+        import duckdb
+        con = duckdb.connect(str(DUCKDB), read_only=True)
+        try:
+            (h,) = con.execute("select huella_glosario from oro.oro_metrica_deuda_vencida").fetchone()
+        finally:
+            con.close()
+    except Exception:
+        return None
+    return h
 
 
 def huella_actual() -> str | None:
@@ -213,7 +249,12 @@ def paso_dbt(p: Pasos, plata: datetime | None) -> tuple[datetime | None, list[st
     elif huella_dbt != huella_actual():
         p.agregar(MAL, "dbt: medir", f"{corto(medido)}, midió con otras reglas", ".venv/bin/dbt run")
     else:
-        p.agregar(OK, "dbt: medir", corto(medido))
+        mg = (leer_json(BASE / "gobierno" / "metricas_oro.json") or {}).get("huella")
+        hecho = medicion_glosario()
+        if mg and hecho and hecho != mg:
+            p.agregar(MAL, "dbt: medir", f"{corto(medido)}, el glosario cambió después", ".venv/bin/dbt run")
+        else:
+            p.agregar(OK, "dbt: medir", corto(medido))
 
     res = leer_json(RESULTADOS_DBT)
     es_test = res and res.get("args", {}).get("which") in ("test", "build")
@@ -237,6 +278,44 @@ def paso_dbt(p: Pasos, plata: datetime | None) -> tuple[datetime | None, list[st
     else:
         p.agregar(OK, "dbt: probar", f"{corto(fecha)}: {resumen}")
     return medido, avisos
+
+
+def pesos(v) -> str:
+    return "$ " + f"{float(v):,.0f}".replace(",", ".")
+
+
+def paso_oro(p: Pasos, medido: datetime | None) -> None:
+    if medido is None:
+        p.agregar(NADA, "Oro: métrica", "después de medir con dbt")
+        return
+    try:
+        import duckdb
+        con = duckdb.connect(str(DUCKDB), read_only=True)
+        try:
+            fila = con.execute("""select fecha_corte, deuda_vencida_total, alumnos_con_deuda,
+                                         alumnos_validados, deuda_fuera_de_la_metrica, estado_en_glosario
+                                  from oro.oro_metrica_deuda_vencida""").fetchone()
+        finally:
+            con.close()
+    except Exception:
+        p.agregar(MAL, "Oro: métrica", "no está la tabla de oro", ".venv/bin/dbt run")
+        return
+    corte, total, con_deuda, alumnos, fuera, estado = fila
+    numero = (f"deuda vencida al {corte:%d/%m/%Y}: {pesos(total)} en {con_deuda} de {alumnos} "
+              f"alumnos (+ {pesos(fuera)} fuera de la métrica)")
+    res = leer_json(RESULTADOS_DBT) or {}
+    pruebas_oro = [r for r in res.get("results", []) if "oro_" in r["unique_id"]]
+    fallan = [r for r in pruebas_oro if r["status"] in ("fail", "error")]
+    if estado != "acordado":
+        p.agregar(MAL, "Oro: métrica", f"{numero}. NO certificada: en el glosario está \"{estado}\"",
+                  f"acordala en Vigía ({VIGIA_URL}/glosario) y corré {PY} pipeline.py")
+    elif not pruebas_oro:
+        p.agregar(MAL, "Oro: métrica", f"{numero}. Falta probarla", ".venv/bin/dbt test")
+    elif fallan:
+        p.agregar(MAL, "Oro: métrica", f"{numero}. NO certificada: fallan {len(fallan)} pruebas de oro",
+                  ".venv/bin/dbt test --select oro  (y leé qué prueba falla)")
+    else:
+        p.agregar(OK, "Oro: métrica", f"CERTIFICADA. {numero}")
 
 
 def paso_excel(p: Pasos, medido: datetime | None) -> datetime | None:
@@ -285,9 +364,11 @@ def hallazgos_en_vigia() -> str:
 def main() -> int:
     p = Pasos()
     paso_reglas(p)
+    paso_glosario(p)
     bronce = paso_bronce(p)
     plata = paso_plata(p, bronce)
     medido, avisos = paso_dbt(p, plata)
+    paso_oro(p, medido)
     excel = paso_excel(p, medido)
     paso_vigia(p, excel)
 

@@ -5,13 +5,15 @@
     .venv/bin/python pipeline.py --mostrar  # solo lista los pasos, no corre nada
 
 Pasos:
-  1. Reglas de Vigía   gobierno/leer_reglas.py (solo lee la carpeta de Vigía)
-  2. Bronce            spark/bronce.py
-  3. Plata             spark/plata.py
-  4. Validación        spark/validar_plata.py
-  5. dbt: medir        dbt run
-  6. dbt: probar       dbt test
-  7. Excel para Vigía  gobierno/exportar_calidad.py
+  1. Reglas de Vigía    gobierno/leer_reglas.py   (solo lee la carpeta de Vigía)
+  2. Glosario de Vigía  gobierno/leer_glosario.py (solo lee la carpeta de Vigía)
+  3. Bronce             spark/bronce.py
+  4. Plata              spark/plata.py
+  5. Validación         spark/validar_plata.py
+  6. dbt: medir y oro   dbt run   (calidad y las métricas de oro)
+  7. dbt: probar        dbt test
+  8. Excel de calidad   gobierno/exportar_calidad.py
+  9. Estructura         gobierno/exportar_estructura.py (consultas 1 y 2 para Vigía)
 
 Si un paso falla, se detiene ahí, salvo las pruebas de dbt: si fallan, igual se
 exporta el Excel (Vigía tiene que enterarse justamente cuando la calidad es
@@ -40,12 +42,14 @@ VIGIA_PRIVADO = Path(os.environ.get("VIGIA_PRIVADO",
 # (nombre, comando, si falla: "frena" o "sigue")
 PASOS = [
     ("Reglas de Vigía", [PY, "gobierno/leer_reglas.py"], "frena"),
+    ("Glosario de Vigía", [PY, "gobierno/leer_glosario.py"], "frena"),
     ("Bronce", [PY, "spark/bronce.py"], "frena"),
     ("Plata", [PY, "spark/plata.py"], "frena"),
     ("Validación de plata", [PY, "spark/validar_plata.py"], "frena"),
-    ("dbt: medir", [DBT, "run"], "frena"),
+    ("dbt: medir y oro", [DBT, "run"], "frena"),
     ("dbt: probar", [DBT, "test"], "sigue"),
-    ("Excel para Vigía", [PY, "gobierno/exportar_calidad.py"], "frena"),
+    ("Excel de calidad", [PY, "gobierno/exportar_calidad.py"], "frena"),
+    ("Estructura para Vigía", [PY, "gobierno/exportar_estructura.py"], "frena"),
 ]
 
 
@@ -59,7 +63,7 @@ def main() -> int:
     if not (VIGIA_PRIVADO / "metadatos.json").is_file():
         print(f"(No encontré la carpeta de Vigía en {VIGIA_PRIVADO}: uso las reglas que ya están "
               "en gobierno/reglas_plata.json.)")
-        pasos = pasos[1:]
+        pasos = [x for x in pasos if not x[0].endswith("de Vigía")]
 
     fallo_que_sigue = None
     inicio = time.time()
@@ -75,7 +79,8 @@ def main() -> int:
             fallo_que_sigue = nombre
 
     print(f"\nCircuito terminado en {(time.time() - inicio) / 60:.1f} minutos.")
-    print("Falta lo tuyo: en Vigía, \"Cargar archivo\" con gobierno/exportes/consulta5_calidad.xlsx.\n")
+    print("Falta lo tuyo: en Vigía, \"Cargar archivo\" con gobierno/exportes/consulta5_calidad.xlsx.")
+    print("(consulta1 y consulta2 solo hace falta cargarlas cuando cambian las tablas.)\n")
     subprocess.call([PY, "estado.py"], cwd=BASE)
     return 1 if fallo_que_sigue else 0
 
