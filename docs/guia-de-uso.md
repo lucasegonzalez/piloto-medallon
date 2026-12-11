@@ -14,6 +14,15 @@ Siempre desde la carpeta del proyecto (`~/Developer/piloto-medallon`):
 
 Si no sabés qué hacer, corré `estado.py` y hacé lo que dice en PRÓXIMO PASO.
 
+## Verlo en pantalla
+
+| Comando | Qué muestra |
+|---|---|
+| `.venv/bin/python recorrido.py docs` | La documentación de dbt (`localhost:8081`): linaje en grafo, tablas, pruebas y la definición de la métrica |
+| `.venv/bin/python recorrido.py tablas` | Las filas de todas las capas en una interfaz web (`localhost:4213`) |
+| `.venv/bin/python recorrido.py delta` | Las versiones de cada tabla Delta |
+| `.venv/bin/python recorrido.py vigia` | Las páginas de Vigía donde llegan los resultados |
+
 ## El circuito
 
 ```
@@ -49,7 +58,9 @@ se pasan archivos.
 | Los avisos de dbt (facturas de alumnos en cuarentena, etc.) | `estado.py` o la salida de `dbt test`. **Hoy no llegan a Vigía.** |
 | Si plata coincide con los errores sembrados | Salida de `validar_plata.py` (`RESULTADO: todo coincide`) |
 | La deuda vencida y si está certificada | `estado.py` (paso "Oro: métrica") o la tabla `oro.oro_metrica_deuda_vencida` |
-| La deuda de cada alumno | Tabla `oro.oro_deuda_vencida_por_alumno` |
+| La deuda de cada alumno | Tabla `oro.oro_deuda_vencida_por_alumno` (`recorrido.py tablas`) |
+| Qué número se informó en cada fecha | Tabla `oro.oro_historico_deuda_vencida` (una fila por corrida) |
+| Las claves y relaciones entre tablas | Vigía → **Relaciones** (después de cargar `consulta3_relaciones.xlsx`) |
 | La definición de la métrica | Vigía → **Glosario** → "Deuda vencida por alumno" (y `dbt docs`) |
 
 Para ver filas de la cuarentena (necesita haber corrido alguna vez
@@ -79,8 +90,9 @@ las reglas, plata y dbt como viejas.
 queda **NO certificado** (lo dice `estado.py`).
 
 **…se agregó una tabla nueva** (por ejemplo, las de oro).
-Además del Excel de calidad, cargá en Vigía `consulta1_estructura.xlsx` y
-`consulta2_dependencias.xlsx` (los arma `pipeline.py` en `gobierno/exportes/`).
+Además del Excel de calidad, cargá en Vigía `consulta1_estructura.xlsx`,
+`consulta2_dependencias.xlsx` y `consulta3_relaciones.xlsx` (los arma `pipeline.py` en
+`gobierno/exportes/`).
 
 **…quiero la deuda a otra fecha.**
 `.venv/bin/dbt run --select oro --vars '{fecha_corte: "2025-06-30"}'`.

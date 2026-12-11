@@ -5,7 +5,9 @@ datos ficticios de la Universidad Nacional de Río Esperanza (UNRE).
 
 **¿Dónde estoy y qué hago ahora?** [`docs/guia-de-uso.md`](docs/guia-de-uso.md).
 En corto: `.venv/bin/python estado.py` muestra en qué quedó cada paso y cuál es el
-próximo; `.venv/bin/python pipeline.py` corre el circuito completo en orden.
+próximo; `.venv/bin/python pipeline.py` corre el circuito completo en orden;
+`.venv/bin/python recorrido.py` lo muestra en pantalla (documentación de dbt, tablas,
+versiones de Delta, Vigía).
 
 **Notas de aprendizaje:** [`docs/aprendizaje/`](docs/aprendizaje/) — qué hace cada
 etapa, por qué, y qué conceptos de ingeniería de datos aparecen.

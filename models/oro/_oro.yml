@@ -31,3 +31,13 @@ models:
     description: >
       Una fila: la deuda vencida total a la fecha de corte, cuántos alumnos la
       tienen, cuánto quedó afuera, el área dueña y el estado en el glosario.
+
+  - name: oro_historico_deuda_vencida
+    description: >
+      Una fila por corrida de dbt con el número certificado de ese momento (no se
+      pisa: se agrega). Sirve para la evolución en el tablero y para saber qué se
+      informó en cada fecha, con qué definición (huella_glosario) y con qué reglas
+      (huella_reglas).
+    columns:
+      - name: medido_en
+        data_tests: [not_null]

@@ -5,6 +5,8 @@ Genera dos archivos en gobierno/exportes/, con el formato exacto que Vigía dato
 
     consulta1_estructura.xlsx    tablas, vistas, columnas y tipos (Consulta 1)
     consulta2_dependencias.xlsx  de qué tabla sale cada vista: el linaje (Consulta 2)
+    consulta3_relaciones.xlsx    claves y relaciones (Consulta 3), sacadas de las
+                                 pruebas de dbt (unique = clave, relationships = relación)
 
 Van en Excel y no en CSV a propósito: la librería con la que Vigía datos lee planillas
 confunde un CSV que empieza con la palabra "TABLE" (como TABLE_SCHEMA) con otro
@@ -29,6 +31,8 @@ Uso:
 """
 from __future__ import annotations
 
+import json
+import re
 from pathlib import Path
 
 import duckdb
@@ -38,6 +42,9 @@ BASE = Path(__file__).resolve().parent.parent
 LAKEHOUSE = BASE / "lakehouse"
 DB = BASE / "piloto_medallon.duckdb"
 SALIDA = BASE / "gobierno" / "exportes"
+MANIFIESTO_DBT = BASE / "target" / "manifest.json"
+ENCABEZADOS_3 = ["TABLE_NAME", "CONSTRAINT_TYPE", "CONSTRAINT_NAME", "COLUMN_NAME",
+                 "tabla_referida", "columna_referida"]
 
 # carpeta del lakehouse -> (prefijo de las tablas, esquema en DuckDB, TABLE_TYPE para Vigía datos)
 CAPAS = [
@@ -56,6 +63,7 @@ DEPENDENCIAS = {
     "oro_deuda_vencida_por_alumno": ["plata_alumnos", "plata_facturas", "plata_pagos"],
     "oro_deuda_excluida": ["plata_alumnos", "plata_facturas", "plata_pagos"],
     "oro_metrica_deuda_vencida": ["oro_deuda_vencida_por_alumno", "oro_deuda_excluida"],
+    "oro_historico_deuda_vencida": ["oro_metrica_deuda_vencida"],
 }
 
 ENCABEZADOS_1 = ["TABLE_SCHEMA", "TABLE_NAME", "TABLE_TYPE", "COLUMN_NAME", "DATA_TYPE",
@@ -98,6 +106,42 @@ def registrar(con: duckdb.DuckDBPyConnection) -> dict[str, tuple[str, str]]:
     return objetos
 
 
+def relaciones_de_dbt(objetos: dict) -> list[list]:
+    """Claves y relaciones a partir de las pruebas de dbt (target/manifest.json).
+
+    En SQL Server la consulta 3 lee las restricciones de la base. Acá no hay
+    restricciones: lo que garantiza las claves y las relaciones son las pruebas
+    de dbt. Una prueba unique (que frena) = clave; una relationships = relación.
+    Las que solo avisan (severity warn) como unique no se cuentan: hoy no se cumplen.
+    Solo entran tablas que también van en la consulta 1 (las que Vigía conoce); si
+    una tabla tiene dos columnas únicas, la segunda va como UNIQUE.
+    """
+    if not MANIFIESTO_DBT.is_file():
+        return []
+    nodos = json.loads(MANIFIESTO_DBT.read_text(encoding="utf-8")).get("nodes", {})
+    nombre = lambda texto: (re.findall(r"'([^']+)'", str(texto)) or [""])[-1]
+    filas = set()
+    for n in nodos.values():
+        meta = n.get("test_metadata") or {}
+        kw = meta.get("kwargs", {})
+        tabla, col = nombre(kw.get("model")), kw.get("column_name")
+        if tabla not in objetos or not col:
+            continue
+        if meta.get("name") == "unique" and n.get("config", {}).get("severity", "error").lower() != "warn":
+            filas.add((tabla, "PRIMARY KEY", f"pk_{tabla}_{col}", col, None, None))
+        elif meta.get("name") == "relationships" and nombre(kw.get("to")) in objetos:
+            filas.add((tabla, "FOREIGN KEY", f"fk_{tabla}_{col}", col, nombre(kw.get("to")), kw.get("field")))
+    salida, con_clave = [], set()
+    for f in sorted(filas, key=lambda f: (f[0], f[1] != "PRIMARY KEY", f[3])):
+        f = list(f)
+        if f[1] == "PRIMARY KEY":
+            if f[0] in con_clave:
+                f[1], f[2] = "UNIQUE", f[2].replace("pk_", "uq_", 1)
+            con_clave.add(f[0])
+        salida.append(f)
+    return salida
+
+
 def main() -> None:
     if not LAKEHOUSE.is_dir():
         raise SystemExit("No existe lakehouse/: corré antes spark/bronce.py y spark/plata.py")
@@ -125,6 +169,10 @@ def main() -> None:
             for vista, origenes in DEPENDENCIAS.items() if vista in objetos for o in origenes
         ])
 
+        relaciones = relaciones_de_dbt(objetos)
+        if relaciones:
+            guardar_excel(SALIDA / "consulta3_relaciones.xlsx", ENCABEZADOS_3, relaciones)
+
         print(f"{'objeto':<30} {'esquema':<11} {'tipo':<11} {'columnas':>8} {'filas':>7}")
         for nombre, (esquema, tipo) in sorted(objetos.items(), key=lambda x: (x[1][0], x[0])):
             ncol = sum(1 for f in filas if f[1] == nombre)
@@ -132,6 +180,12 @@ def main() -> None:
             print(f"{nombre:<30} {esquema:<11} {tipo:<11} {ncol:>8} {n:>7}")
         print(f"\nConsulta 1: {len(filas)} columnas -> {SALIDA / 'consulta1_estructura.xlsx'}")
         print(f"Consulta 2: linaje de {len(DEPENDENCIAS)} vistas -> {SALIDA / 'consulta2_dependencias.xlsx'}")
+        if relaciones:
+            claves = sum(1 for r in relaciones if r[1] != "FOREIGN KEY")
+            print(f"Consulta 3: {claves} claves y {len(relaciones) - claves} relaciones (de las pruebas de dbt) "
+                  f"-> {SALIDA / 'consulta3_relaciones.xlsx'}")
+        else:
+            print("Consulta 3: no hay target/manifest.json (corré dbt antes) -> no se exporta")
     finally:
         con.close()
 

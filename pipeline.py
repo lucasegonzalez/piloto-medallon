@@ -13,7 +13,8 @@ Pasos:
   6. dbt: medir y oro   dbt run   (calidad y las métricas de oro)
   7. dbt: probar        dbt test
   8. Excel de calidad   gobierno/exportar_calidad.py
-  9. Estructura         gobierno/exportar_estructura.py (consultas 1 y 2 para Vigía)
+  9. Estructura         gobierno/exportar_estructura.py (consultas 1, 2 y 3 para Vigía)
+ 10. Documentación      dbt docs generate (la página web de dbt: recorrido.py docs)
 
 Si un paso falla, se detiene ahí, salvo las pruebas de dbt: si fallan, igual se
 exporta el Excel (Vigía tiene que enterarse justamente cuando la calidad es
@@ -50,6 +51,7 @@ PASOS = [
     ("dbt: probar", [DBT, "test"], "sigue"),
     ("Excel de calidad", [PY, "gobierno/exportar_calidad.py"], "frena"),
     ("Estructura para Vigía", [PY, "gobierno/exportar_estructura.py"], "frena"),
+    ("Documentación de dbt", [DBT, "docs", "generate"], "sigue"),
 ]
 
 
@@ -80,7 +82,8 @@ def main() -> int:
 
     print(f"\nCircuito terminado en {(time.time() - inicio) / 60:.1f} minutos.")
     print("Falta lo tuyo: en Vigía, \"Cargar archivo\" con gobierno/exportes/consulta5_calidad.xlsx.")
-    print("(consulta1 y consulta2 solo hace falta cargarlas cuando cambian las tablas.)\n")
+    print("(consulta1, 2 y 3 solo hace falta cargarlas cuando cambian las tablas o las pruebas.)")
+    print("Para verlo en pantalla: .venv/bin/python recorrido.py\n")
     subprocess.call([PY, "estado.py"], cwd=BASE)
     return 1 if fallo_que_sigue else 0
 
