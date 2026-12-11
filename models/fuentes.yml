@@ -11,7 +11,7 @@ sources:
   - name: bronce
     description: Todo lo que llegó de los sistemas de origen, tal cual, con cada carga (batch).
     meta:
-      external_location: "{{ var('lector') }}('{{ var('lakehouse') }}/bronce/{name}{{ var('sufijo') }}')"
+      external_location: "{{ var('lector') }}('{{ var('lakehouse') or env_var('PWD') ~ '/lakehouse' }}/bronce/{name}{{ var('sufijo') }}')"
     tables:
       - name: bronce_carreras
       - name: bronce_alumnos
@@ -21,7 +21,7 @@ sources:
   - name: plata
     description: Filas válidas y tipadas. Lo que van a usar oro y los tableros.
     meta:
-      external_location: "{{ var('lector') }}('{{ var('lakehouse') }}/plata/{name}{{ var('sufijo') }}')"
+      external_location: "{{ var('lector') }}('{{ var('lakehouse') or env_var('PWD') ~ '/lakehouse' }}/plata/{name}{{ var('sufijo') }}')"
     tables:
       - name: plata_carreras
         columns:
@@ -90,7 +90,7 @@ sources:
   - name: cuarentena
     description: Filas que no pasaron alguna regla, tal cual vinieron, con dq_errors.
     meta:
-      external_location: "{{ var('lector') }}('{{ var('lakehouse') }}/plata/{name}{{ var('sufijo') }}')"
+      external_location: "{{ var('lector') }}('{{ var('lakehouse') or env_var('PWD') ~ '/lakehouse' }}/plata/{name}{{ var('sufijo') }}')"
     tables:
       - name: cuarentena_carreras
       - name: cuarentena_alumnos

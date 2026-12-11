@@ -15,10 +15,13 @@ clean-targets:
 
 vars:
   # Dónde está el lakehouse y con qué función se lee cada tabla.
-  # En la Mac: delta_scan('lakehouse/plata/plata_alumnos').
+  # Vacío = la carpeta lakehouse/ del proyecto, con ruta absoluta (la arma
+  # models/fuentes.yml desde la carpeta donde se corre dbt; la extensión delta
+  # de DuckDB no siempre acepta rutas relativas).
+  # En AWS se cambia por la ruta de S3: --vars '{lakehouse: "s3://bucket/lakehouse"}'.
   # Un entorno sin la extensión delta puede leer Parquet pasando:
   #   --vars '{lector: read_parquet, sufijo: "/*.parquet"}'
-  lakehouse: lakehouse
+  lakehouse: ""
   lector: delta_scan
   sufijo: ""
 

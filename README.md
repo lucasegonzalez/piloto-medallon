@@ -145,6 +145,8 @@ mide las reglas de Vigía:
 
 ### Ejecutar
 
+Desde la carpeta del proyecto (dbt arma la ruta absoluta del lakehouse desde ahí):
+
 ```bash
 .venv/bin/dbt run
 .venv/bin/dbt test          # esperado: PASS=18 WARN=3 ERROR=0
