@@ -305,7 +305,8 @@ def main() -> int:
     if p.proximo:
         nombre, comando = p.proximo
         print(f"PRÓXIMO PASO ({nombre}):\n  {comando}")
-        print("  (o todo junto, en orden: .venv/bin/python pipeline.py)")
+        if nombre != "Cargado en Vigía":  # cargar en Vigía es tuyo: pipeline.py no lo hace
+            print("  (o todo junto, en orden: .venv/bin/python pipeline.py)")
         return 1
     print("Todo al día. Lo próximo es decidir los hallazgos en Vigía o seguir con la etapa siguiente.")
     return 0
