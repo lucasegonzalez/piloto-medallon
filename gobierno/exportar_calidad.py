@@ -9,6 +9,8 @@ piloto_medallon.duckdb). Este script:
    macros/generado_reglas_vigia.sql. Si no, frena.
 2. Escribe gobierno/exportes/consulta5_calidad.xlsx (Excel y no CSV, igual que
    la estructura: así Vigía lo lee sin problemas).
+   Y gobierno/exportes/errores_para_dba.xlsx: qué filas corregir en el origen,
+   con su clave, columna y regla, sin el valor. Ese NO va a Vigía: va al DBA.
 3. Muestra un resumen: cada regla contra su umbral, los cruces y cómo salieron
    los tests de la última corrida de dbt.
 
@@ -34,6 +36,9 @@ from generar_dbt import REGLAS, SALIDA as MACRO, huella  # noqa: E402
 
 BASE_DUCKDB = BASE / "piloto_medallon.duckdb"
 EXPORTE = BASE / "gobierno" / "exportes" / "consulta5_calidad.xlsx"
+LISTADO_DBA = BASE / "gobierno" / "exportes" / "errores_para_dba.xlsx"
+COLUMNAS_DBA = ["vista", "columna_clave", "valor_clave", "columna", "que_fallo",
+                "quien_define_la_regla", "codigo", "archivo_origen", "carga", "cargado_en"]
 RESULTADOS_DBT = BASE / "target" / "run_results.json"
 COLUMNAS = ["tipo", "objeto", "columna", "referencia", "clave", "filas", "vacios",
             "distintos", "ilegibles", "huerfanos", "dias_sin_carga", "fallan"]
@@ -53,15 +58,16 @@ def leer(con, sql: str) -> list[tuple]:
         sys.exit("No está la tabla calidad.consulta5_vigia: corré antes `dbt run`.")
 
 
-def escribir_excel(filas: list[tuple]) -> None:
-    EXPORTE.parent.mkdir(parents=True, exist_ok=True)
+def escribir_excel(filas: list[tuple], ruta: Path = EXPORTE, columnas: list[str] = COLUMNAS,
+                   hoja_nombre: str = "consulta5") -> None:
+    ruta.parent.mkdir(parents=True, exist_ok=True)
     libro = Workbook()
     hoja = libro.active
-    hoja.title = "consulta5"
-    hoja.append(COLUMNAS)
+    hoja.title = hoja_nombre
+    hoja.append(columnas)
     for f in filas:
         hoja.append(list(f))
-    libro.save(EXPORTE)
+    libro.save(ruta)
 
 
 def resumen_tests() -> str:
@@ -107,6 +113,17 @@ def main() -> None:
             select objeto, columna, referencia, filas, huerfanos
             from calidad.calidad_cruces order by objeto"""):
         print(f"  {obj}.{col} -> {ref}: {huerfanos} de {total}")
+
+    # El listado para el DBA: qué filas corregir en el origen (no va a Vigía).
+    errores = leer(con, f"select {', '.join(COLUMNAS_DBA)} from calidad.errores_para_dba "
+                        "order by vista, columna, valor_clave")
+    escribir_excel([[v.replace(tzinfo=None) if hasattr(v, "tzinfo") and v.tzinfo else v for v in f]
+                    for f in errores], LISTADO_DBA, COLUMNAS_DBA, "errores")
+    print(f"\nListado para el DBA (no va a Vigía): {len(errores)} errores -> {LISTADO_DBA.relative_to(BASE)}")
+    for vista, columna, que, n in leer(con, """
+            select vista, columna, que_fallo, count(*) from calidad.errores_para_dba
+            group by all order by vista, columna"""):
+        print(f"  {vista:<15} {columna:<17} {n:>4}  {que}")
 
     print("\nÚltima corrida de dbt test:")
     print(resumen_tests())

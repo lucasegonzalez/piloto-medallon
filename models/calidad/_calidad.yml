@@ -16,6 +16,16 @@ models:
     columns:
       - name: referencia
         data_tests: [not_null, unique]
+  - name: errores_para_dba
+    description: >
+      Una fila por error de cada fila en cuarentena: la clave para encontrarla en el
+      origen, la columna y la regla que falló. Sin el valor (no mueve datos
+      personales). Va al DBA en gobierno/exportes/errores_para_dba.xlsx, no a Vigía.
+    columns:
+      - name: valor_clave
+        data_tests: [not_null]
+      - name: codigo
+        data_tests: [not_null]
   - name: calidad_corrida
     description: Fecha y hora de la última medición (la usa estado.py).
   - name: consulta5_vigia

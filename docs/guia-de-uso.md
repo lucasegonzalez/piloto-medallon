@@ -42,6 +42,10 @@ Si no sabés qué hacer, corré `estado.py` y hacé lo que dice en PRÓXIMO PASO
     └── si cambiás una regla, se vuelve al paso 1
 ```
 
+Vigía nunca ve filas: recibe solo estructura y conteos. Spark, DuckDB y dbt sí ven los
+datos, porque trabajan sobre la copia del lakehouse. Por eso el hallazgo ("40 emails mal
+formados") se decide en Vigía, y la lista de cuáles son va directo al DBA.
+
 Tres cosas son siempre de una persona, a propósito: **definir las reglas**, **cargar
 el Excel en Vigía** y **decidir los hallazgos**. Vigía no se conecta con el pipeline:
 se pasan archivos.
@@ -54,7 +58,7 @@ se pasan archivos.
 | El puntaje por dimensión (completitud, integridad…) | Vigía → **Avance** → "Calidad por dimensión" |
 | Los problemas para decidir | Vigía → **Mejoras** |
 | Quién responde por cada vista | Vigía → **Avance** → "Quién responde por qué" |
-| Qué fila exacta falló y por qué regla | Tablas de **cuarentena** (consulta abajo) |
+| Qué fila exacta falló y por qué regla | `gobierno/exportes/errores_para_dba.xlsx` (una fila por error: clave, columna y regla, sin el valor; es para el DBA y **no** va a Vigía) o las tablas de **cuarentena** (consulta abajo) |
 | Los avisos de dbt (facturas de alumnos en cuarentena, etc.) | `estado.py` o la salida de `dbt test`. **Hoy no llegan a Vigía.** |
 | Si plata coincide con los errores sembrados | Salida de `validar_plata.py` (`RESULTADO: todo coincide`) |
 | La deuda vencida y si está certificada | `estado.py` (paso "Oro: métrica") o la tabla `oro.oro_metrica_deuda_vencida` |
@@ -114,6 +118,12 @@ Corré el comando de PRÓXIMO PASO. Si preferís no pensar, `pipeline.py` rehace
 
 Para ver qué filas hacen fallar una prueba: `.venv/bin/dbt test --store-failures` y
 consultar la tabla con el nombre de la prueba en el esquema `dbt_test__audit`.
+
+**…el DBA pregunta qué filas tiene que corregir.**
+Pasarle `gobierno/exportes/errores_para_dba.xlsx`: cada fila trae la clave (legajo,
+número de factura o de pago), la columna y la regla que falló. Busca la fila en su base
+por la clave y decide cómo corregirla en el origen. El archivo no trae el valor que vino
+mal, así no mueve datos personales.
 
 **…Vigía muestra un hallazgo en Mejoras.** Tres salidas:
 - **Aprobar** si hay que hacer algo (por ejemplo, pedir al sistema de origen que no
