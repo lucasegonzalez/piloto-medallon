@@ -3,6 +3,10 @@
 Proyecto de portafolio: pipeline de datos medallón (bronce → plata → oro) sobre
 datos ficticios de la Universidad Nacional de Río Esperanza (UNRE).
 
+**¿Dónde estoy y qué hago ahora?** [`docs/guia-de-uso.md`](docs/guia-de-uso.md).
+En corto: `.venv/bin/python estado.py` muestra en qué quedó cada paso y cuál es el
+próximo; `.venv/bin/python pipeline.py` corre el circuito completo en orden.
+
 **Notas de aprendizaje:** [`docs/aprendizaje/`](docs/aprendizaje/) — qué hace cada
 etapa, por qué, y qué conceptos de ingeniería de datos aparecen.
 

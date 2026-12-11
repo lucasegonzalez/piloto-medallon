@@ -4,6 +4,8 @@ Notas de estudio del piloto medallón, escritas mientras se construye. Cada arch
 explica **qué hace** una parte del pipeline, **por qué** se hizo así y **qué conceptos**
 de ingeniería de datos aparecen. Los datos son 100% ficticios (UNRE).
 
+Para el día a día (qué corro, dónde miro): [`../guia-de-uso.md`](../guia-de-uso.md).
+
 ## Índice
 
 | Archivo | Tema |

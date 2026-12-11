@@ -1,7 +1,7 @@
 {# GENERADO por gobierno/generar_dbt.py desde gobierno/reglas_plata.json. NO EDITAR A MANO. #}
 {# Para cambiar una regla: cambiarla en Vigía datos y correr gobierno/leer_reglas.py. #}
 
-{% macro huella_reglas_vigia() %}5f7c0ac3d29876b92e208cecfe943f60381fd8754a7cf9a4040552f744c34bd7{% endmacro %}
+{% macro huella_reglas_vigia() %}554b4320b44141974b9c35484d69ad124ae72172268c9643af56e9fbe3d57ca4{% endmacro %}
 
 {% macro reglas_vigia() %}
 {{ return([

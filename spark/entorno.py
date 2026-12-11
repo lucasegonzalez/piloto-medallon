@@ -34,3 +34,17 @@ def preparar() -> None:
 
 
 preparar()
+
+
+def anotar_paso(paso: str, **datos) -> None:
+    """Deja constancia de que un paso terminó, para estado.py.
+
+    Escribe lakehouse/_estado/<paso>.json con la fecha y los datos que se pasen.
+    No es un dato del pipeline: solo sirve para saber qué se corrió y cuándo.
+    """
+    import json
+    from datetime import datetime, timezone
+    destino = BASE / "lakehouse" / "_estado" / f"{paso}.json"
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.write_text(json.dumps({"fecha": datetime.now(timezone.utc).isoformat(), **datos},
+                                  ensure_ascii=False), encoding="utf-8")

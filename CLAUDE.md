@@ -36,3 +36,13 @@ Las reglas de negocio vienen de Vigía: `gobierno/reglas_plata.json` y
 editan a mano. Si se cambia cómo se traduce una regla, cambiarlo en los dos lados
 (`spark/plata.py` y `macros/reglas_vigia.sql`); `tests/vigia_reconciliacion.sql`
 avisa si dejan de coincidir.
+
+## Estado y circuito
+
+`estado.py` (dónde estoy, próximo paso) y `pipeline.py` (correr todo en orden) son
+la puerta de entrada para la persona usuaria. Cada etapa nueva tiene que:
+
+- sumar su paso a `PASOS` en `pipeline.py`,
+- sumar su control a `estado.py` (cada script deja constancia con
+  `entorno.anotar_paso(...)` en `lakehouse/_estado/`),
+- sumar su fila a `docs/guia-de-uso.md` ("Dónde se ve cada cosa" y "Qué hago cuando…").

@@ -95,6 +95,7 @@ def main() -> int:
         spark.stop()
 
     print("\nRESULTADO:", "todo coincide" if fallas == 0 else f"{fallas} control(es) fallaron")
+    entorno.anotar_paso("validar_plata", ok=fallas == 0, fallas=fallas)
     return 0 if fallas == 0 else 1
 
 

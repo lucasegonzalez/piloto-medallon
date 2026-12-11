@@ -344,6 +344,9 @@ def main() -> None:
         facturas = procesar_facturas(spark, reglas, procesado)
         procesar_pagos(spark, reglas, facturas, procesado)
         print("Listo. Verificá contra los errores sembrados: spark/validar_plata.py")
+        sys.path.insert(0, str(BASE / "gobierno"))
+        from generar_dbt import huella
+        entorno.anotar_paso("plata", reglas_vigia=n, huella_reglas=huella(REGLAS))
     finally:
         espera = int(os.environ.get("SPARK_UI_ESPERA", "0"))
         if espera:

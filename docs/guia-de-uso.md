@@ -1,0 +1,104 @@
+# Guía de uso: qué hago ahora
+
+Esta guía es para el día a día: dónde estoy, qué corro y dónde miro el resultado.
+Para entender **por qué** funciona así, están las notas de `docs/aprendizaje/`.
+
+## Dos comandos para no perderse
+
+Siempre desde la carpeta del proyecto (`~/Developer/piloto-medallon`):
+
+| Comando | Qué hace |
+|---|---|
+| `.venv/bin/python estado.py` | **¿Dónde estoy?** Muestra cada paso con ✓ (al día), ✗ (viejo o falló) o · (todavía no se puede saber), los avisos de dbt, los hallazgos por decidir en Vigía y el **próximo paso** con el comando exacto. No cambia nada. |
+| `.venv/bin/python pipeline.py` | **Correr todo**, en orden: reglas de Vigía → bronce → plata → validación → dbt run → dbt test → Excel para Vigía. Si un paso falla, frena ahí. Al final muestra el estado. |
+
+Si no sabés qué hacer, corré `estado.py` y hacé lo que dice en PRÓXIMO PASO.
+
+## El circuito
+
+```
+ VOS, en Vigía                          LA MAC, con pipeline.py
+ ─────────────                          ──────────────────────
+ 1. Definís o cambiás reglas  ───────►  2. leer_reglas.py   trae las reglas al repo
+                                        3. bronce.py        carga los CSV tal cual
+                                        4. plata.py         separa válidas y cuarentena
+                                           validar_plata.py comprueba los conteos
+                                        5. dbt run          mide lo que llega
+                                           dbt test         prueba plata y el umbral
+                                        6. exportar_calidad.py  arma el Excel
+ 7. "Cargar archivo" con el Excel ◄──────┘
+ 8. Mirás los resultados y decidís los hallazgos (Mejoras)
+    └── si cambiás una regla, se vuelve al paso 1
+```
+
+Tres cosas son siempre de una persona, a propósito: **definir las reglas**, **cargar
+el Excel en Vigía** y **decidir los hallazgos**. Vigía no se conecta con el pipeline:
+se pasan archivos.
+
+## Dónde se ve cada cosa
+
+| Qué quiero ver | Dónde |
+|---|---|
+| El % de cumplimiento de cada regla | Vigía → **Catálogo de datos** → la vista (por ejemplo `plata_alumnos`) → la columna |
+| El puntaje por dimensión (completitud, integridad…) | Vigía → **Avance** → "Calidad por dimensión" |
+| Los problemas para decidir | Vigía → **Mejoras** |
+| Quién responde por cada vista | Vigía → **Avance** → "Quién responde por qué" |
+| Qué fila exacta falló y por qué regla | Tablas de **cuarentena** (consulta abajo) |
+| Los avisos de dbt (facturas de alumnos en cuarentena, etc.) | `estado.py` o la salida de `dbt test`. **Hoy no llegan a Vigía.** |
+| Si plata coincide con los errores sembrados | Salida de `validar_plata.py` (`RESULTADO: todo coincide`) |
+
+Para ver filas de la cuarentena (necesita haber corrido alguna vez
+`gobierno/exportar_estructura.py`, que crea las vistas en DuckDB):
+
+```bash
+.venv/bin/python -c "
+import duckdb
+c = duckdb.connect('piloto_medallon.duckdb', read_only=True)
+c.sql('LOAD delta')
+c.sql('select dq_errors, count(*) as filas from cuarentena.cuarentena_alumnos group by all').show()
+c.sql('select legajo, apellido, email, dq_errors from cuarentena.cuarentena_alumnos limit 10').show()
+"
+```
+
+## Qué hago cuando…
+
+**…arranco el día o vuelvo después de un tiempo.**
+`estado.py`. Te dice qué quedó sin terminar.
+
+**…cambié una regla en Vigía** (umbral, condición, una regla nueva).
+`pipeline.py` y después cargá el Excel en Vigía. `estado.py` lo detecta solo: marca
+las reglas, plata y dbt como viejas.
+
+**…llegó un archivo nuevo a `origen/`.**
+`pipeline.py`. Bronce carga solo lo nuevo (si el archivo ya se cargó, lo saltea).
+
+**…`estado.py` muestra un ✗.**
+Corré el comando de PRÓXIMO PASO. Si preferís no pensar, `pipeline.py` rehace todo.
+
+**…`dbt test` falla.** Según la prueba:
+
+| Prueba | Qué quiere decir | Qué hacer |
+|---|---|---|
+| `vigia_umbral_entrada` | Lo que llega cumple una regla menos que el umbral del área | Es un problema del origen: avisar al dueño de la vista. O revisar en Vigía si el umbral es realista. |
+| `vigia_contrato_plata` | Plata tiene filas que no cumplen una regla | Spark y dbt traducen distinto esa regla: revisar `spark/plata.py` y `macros/reglas_vigia.sql` |
+| `vigia_reconciliacion` | Spark y dbt cuentan distinto las fallas de una regla | Lo mismo: las dos traducciones se separaron |
+| `unique`, `not_null`, `relationships` con ERROR | Una clave de plata se repite, está vacía o apunta a nada | Revisar las reglas mecánicas de `spark/plata.py` |
+
+Para ver qué filas hacen fallar una prueba: `.venv/bin/dbt test --store-failures` y
+consultar la tabla con el nombre de la prueba en el esquema `dbt_test__audit`.
+
+**…Vigía muestra un hallazgo en Mejoras.** Tres salidas:
+- **Aprobar** si hay que hacer algo (por ejemplo, pedir al sistema de origen que no
+  repita facturas). Anotá qué y quién.
+- **Descartar** si no es un problema real. Ojo: descartar algo real borra la evidencia.
+- **Hecho** cuando se resolvió y se comprobó con una nueva carga.
+
+**…quiero empezar de cero con los datos.**
+Borrar `lakehouse/` y `piloto_medallon.duckdb`, y correr `generar_datos.py` y después
+`pipeline.py`. Los datos son inventados: no se pierde nada real.
+
+## Cada etapa nueva
+
+Cada etapa que se agrega (oro, ML, Airflow…) suma su paso a `pipeline.py`, su control
+a `estado.py` y su fila a esta guía. En la etapa 8, Airflow reemplaza a `pipeline.py`:
+la misma cadena, pero con cada paso como una tarea que se ve en verde o en rojo.

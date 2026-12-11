@@ -16,5 +16,7 @@ models:
     columns:
       - name: referencia
         data_tests: [not_null, unique]
+  - name: calidad_corrida
+    description: Fecha y hora de la última medición (la usa estado.py).
   - name: consulta5_vigia
     description: La planilla de la Consulta 5, lista para exportar a Vigía.

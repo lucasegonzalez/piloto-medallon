@@ -189,14 +189,15 @@ def main() -> None:
             print("No hay CSV en origen/. Generá los datos primero (generar_datos.py).")
             return
 
-        for fname in presentes:
-            cargar(spark, fname, sha256_of(ORIGEN / fname), ya_cargados)
+        cargados = sum(cargar(spark, fname, sha256_of(ORIGEN / fname), ya_cargados)
+                       for fname in presentes)
 
         print("\n--- conteos capa bronce ---")
         for t in TABLAS:
             p = BRONCE / t
             if DeltaTable.isDeltaTable(spark, str(p)):
                 print(f"  {t:<18} {spark.read.format('delta').load(str(p)).count():>7} filas")
+        entorno.anotar_paso("bronce", archivos=len(presentes), cargados=cargados)
     finally:
         espera = int(os.environ.get("SPARK_UI_ESPERA", "0"))
         if espera:

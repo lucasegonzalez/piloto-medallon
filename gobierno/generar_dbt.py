@@ -11,7 +11,7 @@ devuelve la lista de reglas. Con esa lista dbt:
 - comprueba que Spark y dbt cuentan lo mismo (tests/vigia_reconciliacion.sql).
 
 El archivo generado se versiona y no se edita a mano. Lleva la huella (sha256)
-del JSON del que salió: gobierno/exportar_calidad.py se niega a exportar si no
+del contenido del JSON del que salió: gobierno/exportar_calidad.py se niega a exportar si no
 coinciden, para que nunca se midan reglas viejas.
 
 leer_reglas.py llama a este script al terminar; también se puede correr solo:
@@ -33,7 +33,10 @@ RE_FECHA = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 def huella(ruta: Path = REGLAS) -> str:
-    return hashlib.sha256(ruta.read_bytes()).hexdigest()
+    """sha256 del CONTENIDO de las reglas (sin la fecha de lectura): si se vuelven
+    a leer de Vigía y no cambiaron, la huella es la misma."""
+    vistas = json.loads(ruta.read_text(encoding="utf-8"))["vistas"]
+    return hashlib.sha256(json.dumps(vistas, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
 def es_fecha(r: dict) -> bool:

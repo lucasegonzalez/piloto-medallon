@@ -32,6 +32,7 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parent.parent
 SALIDA = BASE / "gobierno" / "reglas_plata.json"
+MACRO_DBT = BASE / "macros" / "generado_reglas_vigia.sql"
 POR_DEFECTO = Path.home() / "Developer" / "vigia-prueba" / "privado"
 CARPETA_PERMITIDA = "vigia-prueba"
 
@@ -100,13 +101,24 @@ def main() -> None:
             "columnas": columnas,
         }
 
-    salida = {
-        "esquema": "piloto-medallon/reglas-plata/v1",
-        "origen": "Vigía datos · metadatos.json (carpeta vigia-prueba)",
-        "leido": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "vistas": vistas,
-    }
-    SALIDA.write_text(json.dumps(salida, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    ahora = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    anterior = json.loads(SALIDA.read_text(encoding="utf-8")) if SALIDA.is_file() else {}
+    cambiaron = anterior.get("vistas") != vistas
+    if cambiaron:
+        # Solo se reescribe si cambió algo: así git muestra un cambio solo cuando
+        # de verdad cambió una regla o un responsable.
+        salida = {
+            "esquema": "piloto-medallon/reglas-plata/v1",
+            "origen": "Vigía datos · metadatos.json (carpeta vigia-prueba)",
+            "leido": ahora,
+            "vistas": vistas,
+        }
+        SALIDA.write_text(json.dumps(salida, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    # Constancia de la lectura para estado.py (no se versiona).
+    constancia = BASE / "lakehouse" / "_estado" / "leer_reglas.json"
+    constancia.parent.mkdir(parents=True, exist_ok=True)
+    constancia.write_text(json.dumps({"fecha": ahora, "cambiaron": cambiaron}), encoding="utf-8")
 
     total = 0
     for vista, d in vistas.items():
@@ -115,11 +127,13 @@ def main() -> None:
             for r in reglas:
                 total += 1
                 print(f"   {col:<18} {r['descripcion']}  · umbral {r['umbral']}%")
-    print(f"\n{total} reglas -> {SALIDA.relative_to(BASE)}")
+    print(f"\n{total} reglas -> {SALIDA.relative_to(BASE)}"
+          + ("" if cambiaron else "  (sin cambios desde la última lectura: no se reescribió)"))
 
     # Las mismas reglas, para dbt (etapa 6).
-    import generar_dbt
-    generar_dbt.main()
+    if cambiaron or not MACRO_DBT.is_file():
+        import generar_dbt
+        generar_dbt.main()
 
 
 if __name__ == "__main__":
