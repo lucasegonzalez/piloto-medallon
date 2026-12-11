@@ -44,5 +44,5 @@ solo leer la terminal. No cambia ningún dato.
 .venv/bin/python recorrido.py delta
 ```
 
-En la interfaz de DuckDB, `select * from oro.oro_historico_deuda_vencida` tiene una
+En la interfaz de DuckDB, `select * from piloto.oro.oro_historico_deuda_vencida` tiene una
 fila por cada vez que corrió `dbt run`.

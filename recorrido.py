@@ -45,21 +45,27 @@ def tablas() -> None:
     import duckdb
     if not DB.exists():
         sys.exit("No existe piloto_medallon.duckdb: corré antes pipeline.py")
-    con = duckdb.connect(str(DB), read_only=True)
+    # La interfaz necesita crear su propia base interna (_duckdb_ui), y no puede si la
+    # conexión principal es de solo lectura. Por eso: una sesión en memoria (escribible)
+    # y nuestra base conectada aparte, en solo lectura, con el nombre "piloto".
+    con = duckdb.connect()
     try:
         con.execute("LOAD delta")   # las vistas de bronce, plata y cuarentena leen tablas Delta
     except duckdb.Error:
         con.execute("INSTALL delta")
         con.execute("LOAD delta")
+    con.execute(f"ATTACH '{DB.as_posix()}' AS piloto (READ_ONLY)")
+    con.execute("USE piloto")
     con.execute("CALL start_ui()")
     print("\nInterfaz de DuckDB en http://localhost:4213 (se abre sola).\n"
-          "A la izquierda están los esquemas: bronce, plata, cuarentena (Spark) y entrada, calidad, oro (dbt).\n"
+          "A la izquierda, la base \"piloto\" con sus esquemas: bronce, plata, cuarentena (Spark) y\n"
+          "entrada, calidad, oro (dbt). En las consultas, cada tabla va con \"piloto.\" adelante.\n"
           "Consultas para probar (pegalas en una celda y apretá Ctrl+Enter):\n"
-          "  select * from oro.oro_metrica_deuda_vencida;\n"
-          "  select * from oro.oro_deuda_vencida_por_alumno order by deuda_vencida desc limit 20;\n"
-          "  select dq_errors, count(*) from cuarentena.cuarentena_alumnos group by all;\n"
-          "  select * from calidad.calidad_reglas;\n"
-          "  select * from oro.oro_historico_deuda_vencida order by medido_en;\n"
+          "  select * from piloto.oro.oro_metrica_deuda_vencida;\n"
+          "  select * from piloto.oro.oro_deuda_vencida_por_alumno order by deuda_vencida desc limit 20;\n"
+          "  select dq_errors, count(*) from piloto.cuarentena.cuarentena_alumnos group by all;\n"
+          "  select * from piloto.calidad.calidad_reglas;\n"
+          "  select * from piloto.oro.oro_historico_deuda_vencida order by medido_en;\n"
           "Es solo lectura: no se puede romper nada.\n")
     try:
         input("Enter para cerrar la interfaz… ")
