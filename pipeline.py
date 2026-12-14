@@ -7,14 +7,19 @@
 Pasos:
   1. Reglas de Vigía    gobierno/leer_reglas.py   (solo lee la carpeta de Vigía)
   2. Glosario de Vigía  gobierno/leer_glosario.py (solo lee la carpeta de Vigía)
-  3. Bronce             spark/bronce.py
-  4. Plata              spark/plata.py
-  5. Validación         spark/validar_plata.py
-  6. dbt: medir y oro   dbt run   (calidad y las métricas de oro)
-  7. dbt: probar        dbt test
-  8. Excel de calidad   gobierno/exportar_calidad.py
-  9. Estructura         gobierno/exportar_estructura.py (consultas 1, 2 y 3 para Vigía)
- 10. Documentación      dbt docs generate en target/docs (la página web de dbt: recorrido.py docs)
+  3. Extraer del origen origen_sql/extraer.py (saca los CSV del sistema de origen, si existe)
+  4. Bronce             spark/bronce.py
+  5. Plata              spark/plata.py
+  6. Validación         spark/validar_plata.py
+  7. dbt: medir y oro   dbt run   (calidad y las métricas de oro)
+  8. dbt: probar        dbt test
+  9. Excel de calidad   gobierno/exportar_calidad.py
+ 10. Estructura         gobierno/exportar_estructura.py (consultas 1, 2 y 3 para Vigía)
+ 11. Publicar oro       gobierno/publicar_oro.py (oro en CSV para el tablero: publicado/ y PUBLICAR_EN)
+ 12. Documentación      dbt docs generate en target/docs (la página web de dbt: recorrido.py docs)
+
+El DBA imaginario (dba/dba_imaginario.py) no es un paso: corrige en el sistema de
+origen cuando quiere, y la corrida siguiente lo toma en "Extraer del origen".
 
 Si un paso falla, se detiene ahí, salvo las pruebas de dbt: si fallan, igual se
 exporta el Excel (Vigía tiene que enterarse justamente cuando la calidad es
@@ -49,6 +54,7 @@ VIGIA_PRIVADO = Path(os.environ.get("VIGIA_PRIVADO",
 PASOS = [
     ("Reglas de Vigía", [PY, "gobierno/leer_reglas.py"], "frena"),
     ("Glosario de Vigía", [PY, "gobierno/leer_glosario.py"], "frena"),
+    ("Extraer del origen", [PY, "origen_sql/extraer.py"], "frena"),
     ("Bronce", [PY, "spark/bronce.py"], "frena"),
     ("Plata", [PY, "spark/plata.py"], "frena"),
     ("Validación de plata", [PY, "spark/validar_plata.py"], "frena"),
@@ -56,6 +62,7 @@ PASOS = [
     ("dbt: probar", [DBT, "test"], "sigue"),
     ("Excel de calidad", [PY, "gobierno/exportar_calidad.py"], "frena"),
     ("Estructura para Vigía", [PY, "gobierno/exportar_estructura.py"], "frena"),
+    ("Publicar oro", [PY, "gobierno/publicar_oro.py"], "frena"),
     # En su propia carpeta (target/docs): si no, pisa target/run_results.json y
     # estado.py pierde el resultado de dbt test.
     ("Documentación de dbt", [DBT, "docs", "generate", "--target-path", "target/docs"], "sigue"),

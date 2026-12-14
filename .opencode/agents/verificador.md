@@ -37,7 +37,12 @@ en el orden real, y decir si coincide con lo esperado. No arreglás nada y no un
 | Lista para el DBA | 1183 errores |
 | Estructura | 16 objetos, 174 columnas, linaje 8; consulta 3: 7 claves + 3 relaciones |
 | Oro | `CERTIFICADA`, $ 301.368.097 en 1743 de 1860 alumnos (+ $ 25.383.467 fuera) |
-| Registro del circuito | 10 pasos, ninguno en `fallo`; expectativas: 34 pruebas de dbt + 10 reglas de Vigía |
+| Registro del circuito | 12 pasos, ninguno en `fallo`; expectativas: 34 pruebas de dbt + 10 reglas de Vigía |
+
+Si el DBA imaginario ya corrigió (existe `lakehouse/_estado/dba.json`), los números
+cambian: con `--porcentaje 60` desde cero, la lista queda en 737 y oro en
+$ 317.371.464 (1832 de 1948). Para volver a los números de la tabla:
+`origen_sql/crear_base.py --rehacer` y borrar `lakehouse/` (avisale a Lucas antes).
 
 Si la rama cambia a propósito alguno de estos números, tiene que decirlo en su
 descripción; si no lo dice, es una falla.

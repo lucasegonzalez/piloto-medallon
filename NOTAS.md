@@ -56,6 +56,12 @@
   diciendo dónde se rompió. Agentes verificador y guardián, skills nuevo-proyecto y
   como-venimos.
 
+- **Etapa 9 — DBA imaginario**: origen_sql (SQLite como SQL de origen; extraer.py es
+  el paso 3 y deja los CSV byte a byte iguales si no hubo cambios), dba_imaginario.py
+  (corrige por motivo, pendientes de otras áreas, descuenta control_sembrados) y
+  publicar_oro.py (oro en CSV para Looker). Verificado: después del DBA al 60 %, lista
+  1183 -> 737, oro $ 317.371.464 (1832 de 1948), validación todo coincide.
+
 ## Problema: versión de Python en driver vs workers
 
 En macOS Monterey el `python3` del sistema es 3.9. Spark lanzaba los workers con

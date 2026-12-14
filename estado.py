@@ -356,6 +356,19 @@ def ultima_corrida_airflow() -> str | None:
     return f"Última corrida en Airflow: {cuando}, falló: {', '.join(corrida.get('fallas') or [])}."
 
 
+def ultimo_dba() -> str | None:
+    """Lo último que corrigió el DBA imaginario en el sistema de origen."""
+    d = leer_json(ESTADO / "dba.json")
+    if not d:
+        return None
+    linea = (f"Último trabajo del DBA: {corto(fecha_iso(d.get('fecha')))}, corrigió {d.get('corregidos')} "
+             f"de {d.get('errores_en_la_lista')}; {d.get('pendientes')} dependen de otras áreas.")
+    extraido = leer_json(ESTADO / "extraer_origen.json")
+    if not extraido or not despues(fecha_iso(extraido.get("fecha")), fecha_iso(d.get("fecha"))):
+        linea += "\n  Falta correr el pipeline para que entren sus correcciones."
+    return linea
+
+
 def hallazgos_en_vigia() -> str:
     try:
         with urllib.request.urlopen(f"{VIGIA_URL}/api/mejoras", timeout=2) as r:
@@ -396,6 +409,9 @@ def main() -> int:
     airflow = ultima_corrida_airflow()
     if airflow:
         print(airflow)
+    dba = ultimo_dba()
+    if dba:
+        print(dba)
 
     print()
     if p.proximo:

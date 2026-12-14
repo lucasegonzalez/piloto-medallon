@@ -42,3 +42,10 @@ spark-warehouse/
 
 # macOS
 .DS_Store
+
+# Sistema de origen de mentira y el SQL del DBA imaginario (tienen claves y valores)
+origen_sql/*.sqlite
+dba/sql/
+
+# Oro publicado para el tablero (se regenera)
+publicado/

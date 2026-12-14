@@ -66,6 +66,8 @@ se pasan archivos.
 | Qué número se informó en cada fecha | Tabla `oro.oro_historico_deuda_vencida` (una fila por corrida) |
 | Las claves y relaciones entre tablas | Vigía → **Relaciones** (después de cargar `consulta3_relaciones.xlsx`) |
 | La definición de la métrica | Vigía → **Glosario** → "Deuda vencida por alumno" (y `dbt docs`) |
+| Lo que corrigió el DBA y lo que quedó pendiente de otras áreas | Vigía → Control → Circuito → parada **Lista al DBA**; o `estado.py` |
+| Oro para el tablero (Looker Studio) | `publicado/*.csv` (y la carpeta de `PUBLICAR_EN`, por ejemplo Google Drive) |
 | El caminito con qué falló, cuándo y qué expectativa no se cumple | Vigía → **Control → Circuito** (con `FARO_CIRCUITO` apuntando a `lakehouse/_estado`). Sin Vigía: `lakehouse/_estado/circuito.json` o la skill `como-venimos` |
 | Cada paso de una corrida en verde o rojo, con su registro | Airflow: `airflow_local.py levantar` → http://localhost:8080 → `piloto_medallon` → **Grid** (y `estado.py` dice cómo terminó la última) |
 
@@ -132,6 +134,17 @@ mal, así no mueve datos personales.
   repita facturas). Anotá qué y quién.
 - **Descartar** si no es un problema real. Ojo: descartar algo real borra la evidencia.
 - **Hecho** cuando se resolvió y se comprobó con una nueva carga.
+
+**…quiero que el DBA corrija en el origen.**
+`.venv/bin/python dba/dba_imaginario.py --porcentaje 60` (o sin porcentaje, todo lo que
+puede; con `--mostrar` solo dice qué haría). Después `pipeline.py`: lo corregido entra
+por "Extraer del origen". La primera vez: `origen_sql/crear_base.py`. Ver
+`docs/aprendizaje/etapa-09-dba-imaginario.md`.
+
+**…quiero ver oro en Looker Studio.**
+Después de `pipeline.py`, los CSV están en `publicado/`. Para que se actualicen solos:
+`PUBLICAR_EN=<carpeta de Google Drive en tu Mac> .venv/bin/python pipeline.py`, una hoja
+de Google Sheets que tome el CSV y Looker Studio leyendo la hoja.
 
 **…quiero saber qué falló y qué hago.**
 Si corriste `pipeline.py`, el final de la salida ya lo dice: dónde se rompió, los pasos

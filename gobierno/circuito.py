@@ -51,6 +51,13 @@ QUE_ES = {
         "si_falla": ["Revisá que la métrica esté acordada en el glosario de Vigía.",
                      "Corré solo este paso para ver el error: .venv/bin/python gobierno/leer_glosario.py"],
     },
+    "extraer_del_origen": {
+        "herramienta": "SQLite (origen)", "zona": "origen",
+        "que_hace": "Saca los CSV del sistema de origen, como el export nocturno de un sistema real. Lo que corrigió el DBA entra por acá.",
+        "constancia": "extraer_origen",
+        "si_falla": ["Revisá que exista origen_sql/sistema_origen.sqlite (origen_sql/crear_base.py).",
+                     "Corré solo este paso para ver el error: .venv/bin/python origen_sql/extraer.py"],
+    },
     "bronce": {
         "herramienta": "Spark + Delta", "zona": "bronce",
         "que_hace": "Copia tal cual lo que llegó de origen, con fecha y archivo. Nunca pisa nada.",
@@ -93,6 +100,13 @@ QUE_ES = {
     "estructura_para_vigia": {
         "herramienta": "Python + DuckDB", "zona": "vuelta",
         "que_hace": "Arma las consultas 1, 2 y 3: tablas, columnas, dependencias y relaciones.",
+    },
+    "publicar_oro": {
+        "herramienta": "DuckDB", "zona": "tablero",
+        "que_hace": "Deja oro en CSV para el tablero (publicado/ y, si se define PUBLICAR_EN, la carpeta de Drive). Solo oro, nunca bronce ni plata.",
+        "constancia": "publicar_oro",
+        "si_falla": ["Revisá que dbt run haya terminado bien (oro tiene que existir).",
+                     "Si falla la copia a Drive, revisá la ruta de PUBLICAR_EN."],
     },
     "documentacion_de_dbt": {
         "herramienta": "dbt", "zona": "vuelta",
@@ -169,9 +183,18 @@ def iniciar_corrida(corrida_id: str, origen: str, pasos: list[tuple[str, list[st
         } for nombre, cmd in pasos],
         "expectativas": [],
         "cuarentena": [],
+        # Lo último que hizo el DBA en el sistema de origen (solo conteos).
+        "dba": _dba(),
     }
     _escribir(datos)
     return datos
+
+
+def _dba() -> dict | None:
+    d = _leer(ESTADO / "dba.json")
+    if not d:
+        return None
+    return {k: d.get(k) for k in ("fecha", "errores_en_la_lista", "corregidos", "pendientes", "por_motivo")}
 
 
 def asegurar_corrida(corrida_id: str, origen: str, pasos: list[tuple[str, list[str]]]) -> dict:

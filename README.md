@@ -206,3 +206,11 @@ lo muestra en **Control → Circuito** si se abre con
 `FARO_CIRCUITO=<este proyecto>/lakehouse/_estado`: el caminito con cada parada, qué pasó
 y qué hacer, un aviso en la campana y "Copiar para mi IA" para seguirlo en el asistente
 que uses. Detalle: `docs/aprendizaje/herramienta-circuito.md`.
+
+## Sistema de origen, DBA imaginario y tablero
+
+El origen es una base SQLite que hace de SQL de la institución inventada
+(`origen_sql/crear_base.py`, una vez); el primer paso del pipeline saca de ahí los CSV.
+El DBA imaginario (`dba/dba_imaginario.py`) corrige en esa base lo que le marca la lista
+de errores, y la corrida siguiente lo comprueba. El último paso publica oro en CSV
+(`publicado/`) para Looker Studio. Detalle: `docs/aprendizaje/etapa-09-dba-imaginario.md`.

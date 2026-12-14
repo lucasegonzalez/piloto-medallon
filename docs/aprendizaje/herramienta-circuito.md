@@ -64,7 +64,7 @@ que la diga sin preguntar.
 cat lakehouse/_estado/circuito.json | head -40
 ```
 
-Esperado: 10 pasos (ninguno en `fallo`), corrida en `aviso` (los 3 avisos de dbt), 44
+Esperado: 12 pasos (ninguno en `fallo`), corrida en `aviso` (los 3 avisos de dbt), 44
 expectativas (34 pruebas de dbt y 10 reglas de Vigía) y la cuarentena por motivo.
 
 En Vigía (con `FARO_CIRCUITO=~/Developer/piloto-medallon/lakehouse/_estado`), en
