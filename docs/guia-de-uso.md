@@ -134,10 +134,11 @@ mal, así no mueve datos personales.
 - **Hecho** cuando se resolvió y se comprobó con una nueva carga.
 
 **…quiero saber qué falló y qué hago.**
-Vigía → **Control → Circuito**: arriba el chequeo del día (primero lo que está mal, con
-los pasos para arreglarlo) y, si está prendido, el chat del copiloto. El pipeline deja
-el registro en `lakehouse/_estado/circuito.json` tanto con `pipeline.py` como con
-Airflow. Ver `docs/aprendizaje/herramienta-circuito-y-copiloto.md`.
+Si corriste `pipeline.py`, el final de la salida ya lo dice: dónde se rompió, los pasos
+para arreglarlo y el comando para reintentar. En Vigía → **Control → Circuito** está lo
+mismo (y avisa en la campana); con "Copiar para mi IA" lo pegás en OpenCode o donde
+quieras. El registro queda en `lakehouse/_estado/circuito.json`, con `pipeline.py` o con
+Airflow. Ver `docs/aprendizaje/herramienta-circuito.md`.
 
 **…quiero correr el circuito con Airflow.**
 `.venv/bin/python airflow_local.py correr` (sin pantalla, liviano). Para verlo en verde

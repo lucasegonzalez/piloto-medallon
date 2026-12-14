@@ -268,6 +268,33 @@ def cerrar_corrida() -> dict | None:
     return datos
 
 
+def diagnostico() -> str:
+    """Dónde se rompió y qué hacer, para mostrar al final de una corrida en la terminal.
+    Lo mismo que la página Circuito de Vigía, sin valores de filas."""
+    datos = actual()
+    if not datos:
+        return ""
+    lineas = []
+    for p in datos["pasos"]:
+        if p["estado"] != "fallo":
+            continue
+        cuando = datetime.fromisoformat(p["fin"]).astimezone().strftime("%d/%m %H:%M") if p.get("fin") else "sin terminar"
+        lineas.append(f"Dónde se rompió: {p['nombre']} ({p['herramienta']}), {cuando}."
+                      + (f" {p['motivo']}" if p.get("motivo") else ""))
+        pasos = list(p.get("si_falla") or []) + ([f"Correlo de nuevo: {p['comando']}"] if p.get("comando") else [])
+        lineas += [f"  {i}. {x}" for i, x in enumerate(pasos, 1)]
+    frenan = [e for e in datos.get("expectativas", []) if e["estado"] in ("fail", "error", "debajo")]
+    if frenan:
+        lineas.append("Expectativas que no se cumplen:")
+        for e in frenan[:8]:
+            sobre = " · ".join(x for x in (e.get("sobre"), e.get("columna")) if x)
+            lineas.append(f"  - {e.get('que_revisa') or e.get('nombre')} ({sobre}): {e.get('filas')} filas")
+    if lineas:
+        lineas.append("Para seguirlo con tu IA: en Vigía, Control → Circuito → \"Copiar para mi IA\"; "
+                      "o pedile \"¿cómo venimos?\" (skill como-venimos).")
+    return "\n".join(lineas)
+
+
 # --- detalle de cada paso ------------------------------------------------------
 
 def _constancia(nombre: str, desde: str | None) -> dict | None:

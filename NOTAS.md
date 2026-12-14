@@ -50,9 +50,11 @@
 
 - **Registro del circuito y Circuito en Vigía**: `gobierno/circuito.py` (circuito.json +
   historial; expectativas de dbt desde run_results/manifest y reglas de Vigía desde
-  exportar_calidad), usado por pipeline.py y el DAG. Vigía (rama circuito-y-copiloto)
-  lo muestra en /circuito con chequeo del día y copiloto con OpenCode (agente sin
-  herramientas). Agentes verificador y guardián, skills nuevo-proyecto y como-venimos.
+  exportar_calidad), usado por pipeline.py y el DAG. Vigía (rama circuito-y-copiloto, sin chat)
+  lo muestra en /circuito con chequeo del día, avisos y "Copiar para mi IA". El chat con
+  OpenCode se probó y se sacó (modelos gratis lentos y sin cupo). pipeline.py termina
+  diciendo dónde se rompió. Agentes verificador y guardián, skills nuevo-proyecto y
+  como-venimos.
 
 ## Problema: versión de Python en driver vs workers
 

@@ -201,7 +201,8 @@ Cada corrida (con `pipeline.py` o con Airflow) deja su registro en
 qué hacer si falla, y las expectativas (pruebas de dbt y reglas de Vigía) con la tabla,
 la columna y cuántas filas no las cumplen. Solo conteos: nunca valores.
 
-Vigía datos lo muestra en **Control → Circuito** si se abre con
-`FARO_CIRCUITO=<este proyecto>/lakehouse/_estado`, con un chequeo del día y, opcional,
-un copiloto que responde con la IA de OpenCode. Detalle:
-`docs/aprendizaje/herramienta-circuito-y-copiloto.md`.
+Si una corrida se rompe, `pipeline.py` termina diciendo dónde y qué hacer. Vigía datos
+lo muestra en **Control → Circuito** si se abre con
+`FARO_CIRCUITO=<este proyecto>/lakehouse/_estado`: el caminito con cada parada, qué pasó
+y qué hacer, un aviso en la campana y "Copiar para mi IA" para seguirlo en el asistente
+que uses. Detalle: `docs/aprendizaje/herramienta-circuito.md`.

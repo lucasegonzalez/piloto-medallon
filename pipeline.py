@@ -98,7 +98,8 @@ def main() -> int:
         if codigo != 0:
             if si_falla == "frena":
                 circuito.cerrar_corrida()
-                print(f"\nSe detuvo en el paso {i} ({nombre}). Arreglá eso y volvé a correr.")
+                print(f"\nSe detuvo en el paso {i} ({nombre}). Arreglá eso y volvé a correr.\n")
+                print(circuito.diagnostico())
                 return codigo
             fallo_que_sigue = nombre
 
@@ -109,6 +110,8 @@ def main() -> int:
     print("(consulta1, 2 y 3 solo hace falta cargarlas cuando cambian las tablas o las pruebas.)")
     print("Para verlo en pantalla: .venv/bin/python recorrido.py\n")
     subprocess.call([PY, "estado.py"], cwd=BASE)
+    if fallo_que_sigue:
+        print("\n" + circuito.diagnostico())
     return 1 if fallo_que_sigue else 0
 
 
