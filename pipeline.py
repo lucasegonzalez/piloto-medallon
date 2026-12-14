@@ -33,7 +33,11 @@ import os
 import subprocess
 import sys
 import time
+from datetime import datetime
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "gobierno"))
+import circuito  # noqa: E402  registro para Vigía (página Circuito); sin valores de filas
 
 BASE = Path(__file__).resolve().parent
 PY = str(BASE / ".venv" / "bin" / "python")
@@ -65,9 +69,15 @@ def main() -> int:
         return 0
 
     pasos = list(PASOS)
+    circuito.iniciar_corrida(f"pipeline-{datetime.now():%Y%m%d-%H%M%S}", "pipeline.py",
+                             [(n, c) for n, c, _ in PASOS])
     if not (VIGIA_PRIVADO / "metadatos.json").is_file():
         print(f"(No encontré la carpeta de Vigía en {VIGIA_PRIVADO}: uso las reglas que ya están "
               "en gobierno/reglas_plata.json.)")
+        for n, _, _ in pasos:
+            if n.endswith("de Vigía"):
+                circuito.saltear_paso(circuito.id_de(n), "No está la carpeta de Vigía: se usan las "
+                                      "reglas y el glosario que ya están en gobierno/.")
         pasos = [x for x in pasos if not x[0].endswith("de Vigía")]
 
     fallo_que_sigue = None
@@ -75,13 +85,24 @@ def main() -> int:
     for i, (nombre, cmd, si_falla) in enumerate(pasos, 1):
         print(f"\n{'=' * 70}\nPaso {i} de {len(pasos)}: {nombre}\n{'=' * 70}", flush=True)
         t = time.time()
-        codigo = subprocess.call(cmd, cwd=BASE)
+        circuito.empezar_paso(circuito.id_de(nombre))
+        try:
+            codigo = subprocess.call(cmd, cwd=BASE)
+        except KeyboardInterrupt:
+            circuito.terminar_paso(circuito.id_de(nombre), False, "Cortado a mano (Ctrl+C).")
+            circuito.cerrar_corrida()
+            raise
+        circuito.terminar_paso(circuito.id_de(nombre), codigo == 0,
+                               None if codigo == 0 else f"Terminó con código {codigo}.")
         print(f"--> {nombre}: {'OK' if codigo == 0 else 'FALLÓ'} ({time.time() - t:.0f} s)", flush=True)
         if codigo != 0:
             if si_falla == "frena":
+                circuito.cerrar_corrida()
                 print(f"\nSe detuvo en el paso {i} ({nombre}). Arreglá eso y volvé a correr.")
                 return codigo
             fallo_que_sigue = nombre
+
+    circuito.cerrar_corrida()
 
     print(f"\nCircuito terminado en {(time.time() - inicio) / 60:.1f} minutos.")
     print("Falta lo tuyo: en Vigía, \"Cargar archivo\" con gobierno/exportes/consulta5_calidad.xlsx.")

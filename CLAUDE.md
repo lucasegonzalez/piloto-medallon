@@ -47,6 +47,19 @@ con `gobierno/leer_glosario.py` y no se editan a mano.
 la puerta de entrada para la persona usuaria. Cada etapa nueva tiene que:
 
 - sumar su paso a `PASOS` en `pipeline.py`,
+- sumar su entrada en `QUE_ES` de `gobierno/circuito.py` (herramienta, qué hace y qué
+  hacer si falla: es lo que muestra la página Circuito de Vigía),
 - sumar su control a `estado.py` (cada script deja constancia con
   `entorno.anotar_paso(...)` en `lakehouse/_estado/`),
 - sumar su fila a `docs/guia-de-uso.md` ("Dónde se ve cada cosa" y "Qué hago cuando…").
+
+## Registro del circuito y ecosistema
+
+`gobierno/circuito.py` deja en `lakehouse/_estado/circuito.json` qué paso corrió, cuándo,
+cómo terminó y qué expectativas fallaron (pruebas de dbt y reglas de Vigía), y suma cada
+corrida a `circuito-historial.jsonl`. Lo usan `pipeline.py` y el DAG. Solo nombres,
+conteos, fechas y estados: nunca valores de filas (lo lee Vigía).
+
+Agentes en `.opencode/agents/` (`verificador`, `guardian`) y skills en `.claude/skills/`
+(`nuevo-proyecto`, `como-venimos`). Antes de pedir que se una una rama: `verificador`
+con todo coincide y `guardian` sin hallazgos.

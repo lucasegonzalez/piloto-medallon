@@ -33,6 +33,7 @@ from openpyxl import Workbook
 BASE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE / "gobierno"))
 from generar_dbt import REGLAS, SALIDA as MACRO, huella  # noqa: E402
+import circuito  # noqa: E402
 
 BASE_DUCKDB = BASE / "piloto_medallon.duckdb"
 EXPORTE = BASE / "gobierno" / "exportes" / "consulta5_calidad.xlsx"
@@ -100,13 +101,21 @@ def main() -> None:
     print("  " + " · ".join(f"{k}: {v}" for k, v in sorted(por_tipo.items())))
 
     print("\nReglas de Vigía sobre lo que llega (umbral = lo que pidió el área):")
-    for obj, col, ref, umbral, total, fallan in leer(con, """
-            select objeto, columna, referencia, umbral, filas, fallan
+    medidas = []   # para el registro del circuito: solo conteos
+    for obj, col, ref, codigo, umbral, total, fallan in leer(con, """
+            select objeto, columna, referencia, codigo, umbral, filas, fallan
             from calidad.calidad_reglas order by objeto, columna"""):
         pct = round(100 - fallan * 100 / total, 1) if total else None
         estado = "sin filas" if pct is None else ("OK" if pct >= umbral else "DEBAJO DEL UMBRAL")
         print(f"  {obj:<15} {col:<17} {ref:<20} fallan {fallan:>4} de {total:>6} "
               f"| cumple {pct}% (pide {umbral}%) {estado}")
+        medidas.append({
+            "tipo": "regla_vigia", "nombre": ref, "codigo": codigo,
+            "que_revisa": f"Regla de Vigía sobre {col}", "sobre": f"entrada.{obj}", "columna": col,
+            "umbral": umbral, "cumple": pct, "filas": fallan, "evaluadas": total,
+            "estado": "sin_filas" if pct is None else ("ok" if pct >= umbral else "debajo"),
+            "cuando": circuito.ahora(),
+        })
 
     print("\nCruces en lo que llega (huérfanos = sin su fila en la tabla principal):")
     for obj, col, ref, total, huerfanos in leer(con, """
@@ -120,10 +129,14 @@ def main() -> None:
     escribir_excel([[v.replace(tzinfo=None) if hasattr(v, "tzinfo") and v.tzinfo else v for v in f]
                     for f in errores], LISTADO_DBA, COLUMNAS_DBA, "errores")
     print(f"\nListado para el DBA (no va a Vigía): {len(errores)} errores -> {LISTADO_DBA.relative_to(BASE)}")
+    por_grupo = []
     for vista, columna, que, n in leer(con, """
             select vista, columna, que_fallo, count(*) from calidad.errores_para_dba
             group by all order by vista, columna"""):
         print(f"  {vista:<15} {columna:<17} {n:>4}  {que}")
+        por_grupo.append({"tabla": vista, "columna": columna, "motivo": que, "filas": n})
+    circuito.anotar("calidad_medida", reglas=medidas, errores_para_dba=por_grupo,
+                    total_errores=len(errores), consulta5_filas=len(filas))
 
     print("\nÚltima corrida de dbt test:")
     print(resumen_tests())

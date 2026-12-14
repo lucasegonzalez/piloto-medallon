@@ -16,6 +16,7 @@ Para el día a día (qué corro, dónde miro): [`../guia-de-uso.md`](../guia-de-
 | [etapa-06-calidad-con-dbt.md](etapa-06-calidad-con-dbt.md) | Etapa 6: dbt mide las reglas de Vigía (contrato, umbral, reconciliación) y devuelve la Consulta 5 |
 | [etapa-07-oro-metrica-certificada.md](etapa-07-oro-metrica-certificada.md) | Etapa 7: oro y la métrica certificada "Deuda vencida por alumno" (glosario de Vigía → dbt) |
 | [etapa-08-airflow-a-mano.md](etapa-08-airflow-a-mano.md) | Etapa 8: Airflow corre el circuito a mano, una tarea por paso, y cuánta memoria usa |
+| [herramienta-circuito-y-copiloto.md](herramienta-circuito-y-copiloto.md) | Registro del circuito, la página Circuito de Vigía, el copiloto con OpenCode y los agentes del ecosistema |
 | [herramienta-recorrido-visual.md](herramienta-recorrido-visual.md) | Ver el piloto en pantalla: documentación de dbt, tablas en DuckDB UI, versiones de Delta, Vigía |
 | [herramienta-spark-ui.md](herramienta-spark-ui.md) | Interfaz web de Spark: jobs, etapas, tareas y planes |
 

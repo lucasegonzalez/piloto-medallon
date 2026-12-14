@@ -22,7 +22,6 @@ import importlib.util
 import json
 import os
 import subprocess
-import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -33,33 +32,25 @@ from airflow.utils.trigger_rule import TriggerRule
 
 BASE = Path(os.environ.get("PILOTO_BASE", Path(__file__).resolve().parent.parent))
 
-# pipeline.py se carga por ruta (no con sys.path) para no mezclar los módulos del
-# proyecto con los de Airflow.
-_spec = importlib.util.spec_from_file_location("piloto_pipeline", BASE / "pipeline.py")
-pipeline = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(pipeline)
-
-QUE_HACE = {
-    "Reglas de Vigía": "Lee las reglas de calidad que decidió el área en Vigía (solo lectura).",
-    "Glosario de Vigía": "Lee la definición de las métricas acordadas en el glosario de Vigía.",
-    "Bronce": "Copia tal cual lo que llegó de origen, con fecha y archivo. Nunca pisa nada.",
-    "Plata": "Revisa cada fila con las reglas: lo correcto a plata, lo que falla a cuarentena.",
-    "Validación de plata": "Comprueba que no se perdió ninguna fila (bronce = plata + cuarentena).",
-    "dbt: medir y oro": "Mide la calidad y calcula la métrica certificada de oro.",
-    "dbt: probar": "Pruebas de contrato, umbral, conservación y reconciliación.",
-    "Excel de calidad": "Arma consulta5_calidad.xlsx para cargar en Vigía y la lista para el DBA.",
-    "Estructura para Vigía": "Arma las consultas 1, 2 y 3 (tablas, columnas, relaciones).",
-    "Documentación de dbt": "Genera la página web de dbt en target/docs.",
-}
+# pipeline.py y gobierno/circuito.py se cargan por ruta (no con sys.path) para no
+# mezclar los módulos del proyecto con los de Airflow.
+def _cargar(nombre: str, ruta: Path):
+    spec = importlib.util.spec_from_file_location(nombre, ruta)
+    modulo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modulo)
+    return modulo
 
 
-def id_de(nombre: str) -> str:
-    """'Validación de plata' -> 'validacion_de_plata' (Airflow pide ids sin acentos)."""
-    sin_acentos = unicodedata.normalize("NFKD", nombre).encode("ascii", "ignore").decode()
-    return "_".join("".join(c if c.isalnum() else " " for c in sin_acentos.lower()).split())
+pipeline = _cargar("piloto_pipeline", BASE / "pipeline.py")
+circuito = _cargar("piloto_circuito", BASE / "gobierno" / "circuito.py")
+id_de = circuito.id_de
+PASOS_DEL_CIRCUITO = [(n, c) for n, c, _ in pipeline.PASOS]
 
 
 def correr(cmd: list[str], de_vigia: bool, deben_estar_bien: list[str], ti, **_) -> None:
+    # La primera tarea que llega arma la corrida en el registro (lakehouse/_estado/circuito.json).
+    circuito.asegurar_corrida(ti.run_id, "airflow", PASOS_DEL_CIRCUITO)
+
     # Después de un paso que "sigue" (dbt test), esta tarea arranca igual aunque
     # ese paso haya fallado; pero no si falló algo anterior (por ejemplo, plata).
     if deben_estar_bien:
@@ -67,19 +58,25 @@ def correr(cmd: list[str], de_vigia: bool, deben_estar_bien: list[str], ti, **_)
         for tid in deben_estar_bien:
             estado = corrida.get_task_instance(tid).state
             if estado not in ("success", "skipped"):
+                circuito.saltear_paso(ti.task_id, f"No corrió: '{tid}' quedó en '{estado}'.",
+                                      estado="no_corrio")
                 raise AirflowSkipException(f"No corre: '{tid}' quedó en '{estado}'.")
 
     if de_vigia and not (pipeline.VIGIA_PRIVADO / "metadatos.json").is_file():
-        raise AirflowSkipException(
-            f"No encontré la carpeta de Vigía en {pipeline.VIGIA_PRIVADO}: "
-            "se usan las reglas y el glosario que ya están en gobierno/.")
+        motivo = (f"No encontré la carpeta de Vigía en {pipeline.VIGIA_PRIVADO}: "
+                  "se usan las reglas y el glosario que ya están en gobierno/.")
+        circuito.saltear_paso(ti.task_id, motivo)
+        raise AirflowSkipException(motivo)
 
     print("$", " ".join(cmd), flush=True)
+    circuito.empezar_paso(ti.task_id)
     proc = subprocess.Popen(cmd, cwd=BASE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             text=True, bufsize=1)
     for linea in proc.stdout:
         print(linea, end="", flush=True)
     codigo = proc.wait()
+    circuito.terminar_paso(ti.task_id, codigo == 0,
+                           None if codigo == 0 else f"Terminó con código {codigo}.")
     if codigo != 0:
         # AirflowFailException: no reintenta. Un paso de datos que falla se mira, no se repite solo.
         raise AirflowFailException(f"El comando terminó con código {codigo}.")
@@ -91,6 +88,15 @@ def cerrar(ti, **_) -> None:
     otras = [x for x in corrida.get_task_instances() if x.task_id != ti.task_id]
     fallas = [x.task_id for x in otras if x.state == "failed"]
     no_corrieron = [x.task_id for x in otras if x.state in ("upstream_failed", "skipped")]
+    # Las tareas que Airflow no llegó a arrancar no anotaron nada: se anotan acá.
+    circuito.asegurar_corrida(ti.run_id, "airflow", PASOS_DEL_CIRCUITO)
+    for x in otras:
+        if x.state == "upstream_failed":
+            circuito.saltear_paso(x.task_id, "No corrió: falló un paso anterior.", estado="no_corrio")
+        elif x.state == "skipped":
+            circuito.saltear_paso(x.task_id, "Salteado: el paso anterior quedó salteado.",
+                                  solo_si_espera=True)
+    circuito.cerrar_corrida()
     destino = BASE / "lakehouse" / "_estado" / "airflow.json"
     destino.parent.mkdir(parents=True, exist_ok=True)
     destino.write_text(json.dumps({
@@ -140,7 +146,7 @@ with DAG(
             op_kwargs={"cmd": cmd, "de_vigia": de_vigia,
                        "deben_estar_bien": list(previos_que_frenan) if despues_de_uno_que_sigue else []},
             trigger_rule=regla,
-            doc_md=QUE_HACE.get(nombre, nombre),
+            doc_md=circuito.QUE_ES.get(tid, {}).get("que_hace", nombre),
         )
         if anterior is not None:
             anterior >> tarea

@@ -193,11 +193,13 @@ def main() -> None:
                        for fname in presentes)
 
         print("\n--- conteos capa bronce ---")
+        filas = {}
         for t in TABLAS:
             p = BRONCE / t
             if DeltaTable.isDeltaTable(spark, str(p)):
-                print(f"  {t:<18} {spark.read.format('delta').load(str(p)).count():>7} filas")
-        entorno.anotar_paso("bronce", archivos=len(presentes), cargados=cargados)
+                filas[t] = spark.read.format('delta').load(str(p)).count()
+                print(f"  {t:<18} {filas[t]:>7} filas")
+        entorno.anotar_paso("bronce", archivos=len(presentes), cargados=cargados, filas=filas)
     finally:
         espera = int(os.environ.get("SPARK_UI_ESPERA", "0"))
         if espera:

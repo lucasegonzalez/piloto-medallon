@@ -62,9 +62,11 @@ def main() -> int:
         leer = lambda n: spark.read.format("delta").load(str(PLATA / n))  # noqa: E731
 
         print("1) Conservación de filas (bronce = plata + cuarentena)")
+        conteos = {}
         for t in TABLAS:
             b = leer_bronce(spark, f"bronce_{t}").count()
             p, c = leer(f"plata_{t}").count(), leer(f"cuarentena_{t}").count()
+            conteos[t] = {"bronce": b, "plata": p, "cuarentena": c}
             linea(b == p + c, f"{t:<9} bronce {b:>6} = plata {p:>6} + cuarentena {c:>5}")
 
         print("2) Errores sembrados vs. cuarentena")
@@ -74,6 +76,8 @@ def main() -> int:
                       .select(F.explode("dq_errors").alias("e"))
                       .groupBy("e").count().collect()):
                 encontrados[(t, r["e"])] = r["count"]
+        # Para el registro del circuito: cuántas filas por motivo (solo conteos).
+        motivos = [{"tabla": t, "motivo": e, "filas": n} for (t, e), n in sorted(encontrados.items())]
         for (t, codigo), clave in ESPERADOS.items():
             esperado = sembrados[clave]["filas"]
             hallado = encontrados.pop((t, codigo), 0)
@@ -95,7 +99,8 @@ def main() -> int:
         spark.stop()
 
     print("\nRESULTADO:", "todo coincide" if fallas == 0 else f"{fallas} control(es) fallaron")
-    entorno.anotar_paso("validar_plata", ok=fallas == 0, fallas=fallas)
+    entorno.anotar_paso("validar_plata", ok=fallas == 0, fallas=fallas,
+                        tablas=conteos, cuarentena_por_motivo=motivos)
     return 0 if fallas == 0 else 1
 
 

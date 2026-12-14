@@ -66,6 +66,7 @@ se pasan archivos.
 | Qué número se informó en cada fecha | Tabla `oro.oro_historico_deuda_vencida` (una fila por corrida) |
 | Las claves y relaciones entre tablas | Vigía → **Relaciones** (después de cargar `consulta3_relaciones.xlsx`) |
 | La definición de la métrica | Vigía → **Glosario** → "Deuda vencida por alumno" (y `dbt docs`) |
+| El caminito con qué falló, cuándo y qué expectativa no se cumple | Vigía → **Control → Circuito** (con `FARO_CIRCUITO` apuntando a `lakehouse/_estado`). Sin Vigía: `lakehouse/_estado/circuito.json` o la skill `como-venimos` |
 | Cada paso de una corrida en verde o rojo, con su registro | Airflow: `airflow_local.py levantar` → http://localhost:8080 → `piloto_medallon` → **Grid** (y `estado.py` dice cómo terminó la última) |
 
 Para ver filas de la cuarentena (necesita haber corrido alguna vez
@@ -131,6 +132,12 @@ mal, así no mueve datos personales.
   repita facturas). Anotá qué y quién.
 - **Descartar** si no es un problema real. Ojo: descartar algo real borra la evidencia.
 - **Hecho** cuando se resolvió y se comprobó con una nueva carga.
+
+**…quiero saber qué falló y qué hago.**
+Vigía → **Control → Circuito**: arriba el chequeo del día (primero lo que está mal, con
+los pasos para arreglarlo) y, si está prendido, el chat del copiloto. El pipeline deja
+el registro en `lakehouse/_estado/circuito.json` tanto con `pipeline.py` como con
+Airflow. Ver `docs/aprendizaje/herramienta-circuito-y-copiloto.md`.
 
 **…quiero correr el circuito con Airflow.**
 `.venv/bin/python airflow_local.py correr` (sin pantalla, liviano). Para verlo en verde

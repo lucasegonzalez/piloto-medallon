@@ -48,6 +48,12 @@
   Memoria: ~850 MB sin pantalla, ~770 MB pantalla quieta, ~1,5 GB pantalla
   corriendo.
 
+- **Registro del circuito y Circuito en Vigía**: `gobierno/circuito.py` (circuito.json +
+  historial; expectativas de dbt desde run_results/manifest y reglas de Vigía desde
+  exportar_calidad), usado por pipeline.py y el DAG. Vigía (rama circuito-y-copiloto)
+  lo muestra en /circuito con chequeo del día y copiloto con OpenCode (agente sin
+  herramientas). Agentes verificador y guardián, skills nuevo-proyecto y como-venimos.
+
 ## Problema: versión de Python en driver vs workers
 
 En macOS Monterey el `python3` del sistema es 3.9. Spark lanzaba los workers con

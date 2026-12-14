@@ -193,3 +193,15 @@ Usa Airflow 2.10.5 en `.venv-airflow` (separado del `.venv` del pipeline) y guar
 su base y sus registros en `.airflow/`. Viene configurado liviano para 8 GB: un
 proceso de servidor web, una corrida a la vez y sin DAG de ejemplo. Detalle y
 pruebas: `docs/aprendizaje/etapa-08-airflow-a-mano.md`.
+
+## Circuito: qué falló, cuándo y qué hacer
+
+Cada corrida (con `pipeline.py` o con Airflow) deja su registro en
+`lakehouse/_estado/circuito.json`: paso por paso, con herramienta, horas, estado y
+qué hacer si falla, y las expectativas (pruebas de dbt y reglas de Vigía) con la tabla,
+la columna y cuántas filas no las cumplen. Solo conteos: nunca valores.
+
+Vigía datos lo muestra en **Control → Circuito** si se abre con
+`FARO_CIRCUITO=<este proyecto>/lakehouse/_estado`, con un chequeo del día y, opcional,
+un copiloto que responde con la IA de OpenCode. Detalle:
+`docs/aprendizaje/herramienta-circuito-y-copiloto.md`.
