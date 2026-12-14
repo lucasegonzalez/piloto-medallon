@@ -23,8 +23,9 @@ mala) y el comando termina con error.
 Lo único que no hace es cargar el Excel en Vigía: eso es tuyo, con
 "Cargar archivo". Es a propósito: Vigía no se conecta con el pipeline.
 
-Este script es el antecesor de Airflow (etapa 8): la misma cadena de pasos,
-pero corrida a mano. En Airflow cada paso va a ser una tarea con su estado.
+Airflow (etapa 8) usa esta misma lista: dags/piloto_medallon.py lee PASOS y arma
+una tarea por paso. Si agregás un paso acá, aparece solo en Airflow.
+(.venv/bin/python airflow_local.py correr | levantar)
 """
 from __future__ import annotations
 

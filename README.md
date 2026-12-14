@@ -177,3 +177,19 @@ glosario de Vigía. La definición se trae con `gobierno/leer_glosario.py` (a
 
 Explicación completa:
 [`docs/aprendizaje/etapa-07-oro-metrica-certificada.md`](docs/aprendizaje/etapa-07-oro-metrica-certificada.md).
+
+## Orquestación con Airflow (a mano)
+
+El DAG `dags/piloto_medallon.py` corre los mismos pasos que `pipeline.py` (lee su
+lista `PASOS`), una tarea por paso. No tiene horario: se dispara a mano.
+
+```bash
+.venv/bin/python airflow_local.py correr     # todo, en la terminal, sin pantalla (~850 MB)
+.venv/bin/python airflow_local.py levantar   # pantalla en http://localhost:8080 (~770 MB quieta)
+.venv/bin/python airflow_local.py clave      # usuario y clave de la pantalla
+```
+
+Usa Airflow 2.10.5 en `.venv-airflow` (separado del `.venv` del pipeline) y guarda
+su base y sus registros en `.airflow/`. Viene configurado liviano para 8 GB: un
+proceso de servidor web, una corrida a la vez y sin DAG de ejemplo. Detalle y
+pruebas: `docs/aprendizaje/etapa-08-airflow-a-mano.md`.

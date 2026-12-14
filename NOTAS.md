@@ -39,6 +39,15 @@
   datos: 10`) y `validar_plata.py` reporta los códigos `vigia:...`. Verificado:
   mismos conteos de siempre y "todo coincide", exit=0.
 
+- **Etapa 8 — Airflow a mano**: `dags/piloto_medallon.py` arma una tarea por
+  cada paso de `PASOS` (pipeline.py) más `estado`; `schedule=None`, sin
+  reintentos, una corrida a la vez. `airflow_local.py correr|levantar|clave`
+  (modo liviano). Probado: corrida completa en verde con los números de siempre,
+  dbt test fallando (Excel igual se exporta, corrida en rojo), plata fallando (lo
+  que sigue no corre) y sin carpeta de Vigía (pasos de Vigía salteados).
+  Memoria: ~850 MB sin pantalla, ~770 MB pantalla quieta, ~1,5 GB pantalla
+  corriendo.
+
 ## Problema: versión de Python en driver vs workers
 
 En macOS Monterey el `python3` del sistema es 3.9. Spark lanzaba los workers con

@@ -66,6 +66,7 @@ se pasan archivos.
 | Qué número se informó en cada fecha | Tabla `oro.oro_historico_deuda_vencida` (una fila por corrida) |
 | Las claves y relaciones entre tablas | Vigía → **Relaciones** (después de cargar `consulta3_relaciones.xlsx`) |
 | La definición de la métrica | Vigía → **Glosario** → "Deuda vencida por alumno" (y `dbt docs`) |
+| Cada paso de una corrida en verde o rojo, con su registro | Airflow: `airflow_local.py levantar` → http://localhost:8080 → `piloto_medallon` → **Grid** (y `estado.py` dice cómo terminó la última) |
 
 Para ver filas de la cuarentena (necesita haber corrido alguna vez
 `gobierno/exportar_estructura.py`, que crea las vistas en DuckDB):
@@ -131,6 +132,12 @@ mal, así no mueve datos personales.
 - **Descartar** si no es un problema real. Ojo: descartar algo real borra la evidencia.
 - **Hecho** cuando se resolvió y se comprobó con una nueva carga.
 
+**…quiero correr el circuito con Airflow.**
+`.venv/bin/python airflow_local.py correr` (sin pantalla, liviano). Para verlo en verde
+y rojo: `airflow_local.py levantar`, http://localhost:8080, botón ▶ en `piloto_medallon`
+y después Ctrl+C para apagarlo (prendido ocupa ~770 MB). Una tarea en rojo: clic en el
+cuadrado → **Logs**. Ver `docs/aprendizaje/etapa-08-airflow-a-mano.md`.
+
 **…quiero empezar de cero con los datos.**
 Borrar `lakehouse/` y `piloto_medallon.duckdb`, y correr `generar_datos.py` y después
 `pipeline.py`. Los datos son inventados: no se pierde nada real.
@@ -138,5 +145,5 @@ Borrar `lakehouse/` y `piloto_medallon.duckdb`, y correr `generar_datos.py` y de
 ## Cada etapa nueva
 
 Cada etapa que se agrega (oro, ML, Airflow…) suma su paso a `pipeline.py`, su control
-a `estado.py` y su fila a esta guía. En la etapa 8, Airflow reemplaza a `pipeline.py`:
-la misma cadena, pero con cada paso como una tarea que se ve en verde o en rojo.
+a `estado.py` y su fila a esta guía. Airflow (etapa 8) toma solo la lista de
+`pipeline.py`: no hace falta tocar el DAG.

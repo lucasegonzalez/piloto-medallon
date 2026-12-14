@@ -22,6 +22,7 @@ De dónde saca cada dato:
 - Excel: la fecha de gobierno/exportes/consulta5_calidad.xlsx.
 - Carga en Vigía: calidad.json de Vigía (solo la fecha de importación) y, si
   Vigía está prendido, cuántos hallazgos hay por decidir.
+- Airflow: lakehouse/_estado/airflow.json (lo deja la última tarea del DAG).
 """
 from __future__ import annotations
 
@@ -344,6 +345,17 @@ def paso_vigia(p: Pasos, excel: datetime | None) -> None:
         p.agregar(OK, "Cargado en Vigía", f"{corto(cargado)}")
 
 
+def ultima_corrida_airflow() -> str | None:
+    """Cómo terminó la última corrida del DAG (si alguna vez se corrió con Airflow)."""
+    corrida = leer_json(ESTADO / "airflow.json")
+    if not corrida:
+        return None
+    cuando = corto(fecha_iso(corrida.get("fecha")))
+    if corrida.get("ok"):
+        return f"Última corrida en Airflow: {cuando}, todas las tareas bien."
+    return f"Última corrida en Airflow: {cuando}, falló: {', '.join(corrida.get('fallas') or [])}."
+
+
 def hallazgos_en_vigia() -> str:
     try:
         with urllib.request.urlopen(f"{VIGIA_URL}/api/mejoras", timeout=2) as r:
@@ -381,13 +393,17 @@ def main() -> int:
         print("\n".join(f"  {a}" for a in avisos))
 
     print("\n" + hallazgos_en_vigia())
+    airflow = ultima_corrida_airflow()
+    if airflow:
+        print(airflow)
 
     print()
     if p.proximo:
         nombre, comando = p.proximo
         print(f"PRÓXIMO PASO ({nombre}):\n  {comando}")
         if nombre != "Cargado en Vigía":  # cargar en Vigía es tuyo: pipeline.py no lo hace
-            print("  (o todo junto, en orden: .venv/bin/python pipeline.py)")
+            print("  (o todo junto, en orden: .venv/bin/python pipeline.py"
+                  " o .venv/bin/python airflow_local.py correr)")
         return 1
     print("Todo al día. Lo próximo es decidir los hallazgos en Vigía o seguir con la etapa siguiente.")
     return 0
