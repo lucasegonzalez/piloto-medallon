@@ -52,6 +52,7 @@ def main() -> int:
     sembrados = json.loads(ERRORES_JSON.read_text(encoding="utf-8"))["errores_sembrados"]
     spark = build_spark()
     fallas = 0
+    incrementales = repetidos = None
 
     def linea(ok: bool, texto: str) -> None:
         nonlocal fallas
@@ -95,12 +96,20 @@ def main() -> int:
         pares = (leer("plata_alumnos").groupBy("dni").count()
                  .where("count > 1").count())
         linea(pares == esperado, f"DNI repetidos en plata_alumnos: {pares} (esperado {esperado})")
+
+        print("5) Ingesta incremental: ningún pago dos veces en plata")
+        pagos = leer("plata_pagos")
+        repetidos = pagos.groupBy("nro_pago").count().where("count > 1").count()
+        incrementales = pagos.where(F.col("_source_file").startswith("pagos_inc_")).count()
+        linea(repetidos == 0, f"nro_pago repetidos en plata_pagos: {repetidos} (esperado 0); "
+                              f"pagos que entraron por incremental: {incrementales}")
     finally:
         spark.stop()
 
     print("\nRESULTADO:", "todo coincide" if fallas == 0 else f"{fallas} control(es) fallaron")
     entorno.anotar_paso("validar_plata", ok=fallas == 0, fallas=fallas,
-                        tablas=conteos, cuarentena_por_motivo=motivos)
+                        tablas=conteos, cuarentena_por_motivo=motivos,
+                        pagos_incrementales=incrementales, claves_repetidas=repetidos)
     return 0 if fallas == 0 else 1
 
 

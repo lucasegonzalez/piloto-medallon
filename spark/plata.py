@@ -193,6 +193,20 @@ def marcar_duplicados(df: DataFrame) -> DataFrame:
     return df.withColumn("_dup", F.row_number().over(w) > 1)
 
 
+def marcar_clave_repetida(df: DataFrame, clave: str) -> DataFrame:
+    """_repetida = True si la clave ya había llegado en otro archivo o carga anterior.
+
+    Con la ingesta incremental un mismo pago no debería llegar dos veces (la extracción
+    descarta lo que la ventana de solape vuelve a traer). Si igual pasa, la segunda
+    llegada va a cuarentena: plata nunca tiene dos filas con la misma clave. Las copias
+    idénticas ya las marca marcar_duplicados (duplicado_exacto).
+    """
+    w = (Window.partitionBy(f"_txt_{clave}")
+         .orderBy("_ingested_at", "_batch_id", "_source_file"))
+    return df.withColumn("_repetida", F.col(f"_txt_{clave}").isNotNull()
+                         & (F.row_number().over(w) > 1) & ~F.col("_dup"))
+
+
 def con_columnas_plata(df: DataFrame, columnas: dict[str, Column]) -> DataFrame:
     """Agrega las columnas de plata, con su nombre y tipo finales."""
     return df.select("*", *[expr.alias(nombre) for nombre, expr in columnas.items()])
@@ -314,7 +328,8 @@ def procesar_facturas(spark: SparkSession, reglas: dict, procesado: datetime) ->
 def procesar_pagos(spark: SparkSession, reglas: dict, facturas: DataFrame,
                    procesado: datetime) -> None:
     cols = ["nro_pago", "nro_factura", "fecha", "monto", "medio_pago"]
-    df = marcar_duplicados(limpiar_texto(leer_bronce(spark, "bronce_pagos"), cols))
+    df = marcar_clave_repetida(
+        marcar_duplicados(limpiar_texto(leer_bronce(spark, "bronce_pagos"), cols)), "nro_pago")
     existentes = facturas.select(F.col("nro_factura").alias("_txt_nro_factura"),
                                  F.lit(True).alias("_factura_existe"))
     df = df.join(F.broadcast(existentes), "_txt_nro_factura", "left")
@@ -326,6 +341,7 @@ def procesar_pagos(spark: SparkSession, reglas: dict, facturas: DataFrame,
         *no_convertible(df, plata), vacia("nro_pago"), vacia("nro_factura"),
         ("factura_inexistente", F.col("nro_factura").isNotNull() & F.col("_factura_existe").isNull()),
         ("duplicado_exacto", F.col("_dup")),
+        ("clave_repetida", F.col("_repetida")),
         *reglas_de_vigia(df, "plata_pagos", reglas),
     ])
     separar_y_escribir(df, "pagos", list(plata), procesado)

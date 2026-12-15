@@ -9,6 +9,7 @@ permission:
     ".venv/bin/python pipeline.py*": allow
     ".venv/bin/python estado.py*": allow
     ".venv/bin/python airflow_local.py correr*": allow
+    ".venv/bin/python origen_sql/simular_dia.py*": allow
     "git status*": allow
     "git log*": allow
     "git diff*": allow
@@ -37,12 +38,29 @@ en el orden real, y decir si coincide con lo esperado. No arreglás nada y no un
 | Lista para el DBA | 1183 errores |
 | Estructura | 16 objetos, 174 columnas, linaje 8; consulta 3: 7 claves + 3 relaciones |
 | Oro | `CERTIFICADA`, $ 301.368.097 en 1743 de 1860 alumnos (+ $ 25.383.467 fuera) |
-| Registro del circuito | 12 pasos, ninguno en `fallo`; expectativas: 34 pruebas de dbt + 10 reglas de Vigía |
+| Frescura del origen | `PASS` en bronce_facturas y bronce_pagos (2 de 2) |
+| Validación de plata, control 5 | `nro_pago repetidos en plata_pagos: 0`; incrementales: 0 |
+| Registro del circuito | 13 pasos, ninguno en `fallo`; expectativas: 34 pruebas de dbt + 2 de frescura + 10 reglas de Vigía |
+| Log de la corrida | existe `lakehouse/_estado/logs/<corrida>.jsonl` con `corrida_termina` al final |
 
 Si el DBA imaginario ya corrigió (existe `lakehouse/_estado/dba.json`), los números
 cambian: con `--porcentaje 60` desde cero, la lista queda en 737 y oro en
 $ 317.371.464 (1832 de 1948). Para volver a los números de la tabla:
 `origen_sql/crear_base.py --rehacer` y borrar `lakehouse/` (avisale a Lucas antes).
+
+## Prueba de ingesta incremental (si Lucas la pide)
+
+Después de la corrida normal:
+
+1. `.venv/bin/python origen_sql/simular_dia.py --pagos 25` y `pipeline.py`: la extracción
+   dice `nuevos 25 -> pagos_inc_...csv`, bronce los carga, control 5 con 25 incrementales
+   y 0 repetidos. Oro baja un poco (los pagos nuevos cancelan deuda): es esperado.
+2. `.venv/bin/python origen_sql/simular_dia.py --pagos 10 --atrasados 3` y `pipeline.py`:
+   `nuevos 10` (los 3 atrasados entran por el solape), 35 incrementales, 0 repetidos.
+3. `pipeline.py` otra vez sin simular nada: `nuevos 0` y ningún archivo cargado en bronce.
+
+Esto deja pagos simulados en la base de origen: avisale a Lucas que para volver a los
+números de la tabla hay que `origen_sql/crear_base.py --rehacer` y borrar `lakehouse/`.
 
 Si la rama cambia a propósito alguno de estos números, tiene que decirlo en su
 descripción; si no lo dice, es una falla.

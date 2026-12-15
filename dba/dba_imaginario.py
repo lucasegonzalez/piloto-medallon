@@ -141,6 +141,9 @@ def plan(con: sqlite3.Connection, errores: list[dict]) -> tuple[list[dict], list
                                "como": "Se dedujo la carrera por la cuota que se le factura"})
             else:
                 pendientes.append({**base, "por_que": "La cuota coincide con varias carreras: lo tiene que confirmar Alumnos"})
+        elif cod == "clave_repetida":
+            pendientes.append({**base, "por_que": "No es un error de la fuente: el pipeline trajo dos veces el mismo pago "
+                                                  "(revisar la marca de agua de la extracción)"})
         elif cod == "factura_inexistente":
             pendientes.append({**base, "por_que": "Tesorería tiene que decir a qué factura corresponde el pago"})
         else:

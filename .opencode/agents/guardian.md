@@ -26,7 +26,8 @@ No arreglás nada: listás cada problema con archivo, línea y por qué.
 3. **Claves y credenciales**: contraseñas, tokens, claves de API (AWS, Google, OpenCode),
    archivos `.env` o `credentials` agregados.
 4. **Filas que viajan a Vigía**: cualquier exporte para Vigía (consultas 1, 2, 3 y 5) o el
-   registro del circuito (`lakehouse/_estado/circuito.json`) que agregue valores de una
+   registro del circuito (`lakehouse/_estado/circuito.json` y los logs de
+   `lakehouse/_estado/logs/`) que agregue valores de una
    fila. Solo pueden viajar nombres, conteos, fechas y estados. La lista para el DBA
    lleva la clave de la fila, pero va al DBA, nunca a Vigía.
 5. **Carpetas prohibidas**: rutas a `gobernanza-de-datos`, `faro-gobernanza`,
@@ -42,6 +43,10 @@ No arreglás nada: listás cada problema con archivo, línea y por qué.
   `estado.py` o en `docs/guia-de-uso.md`.
 - Un cambio en Vigía que no está en el repo `vigia-datos` (los cambios nuevos van ahí).
 - Un umbral escrito fijo en el código en lugar de una regla configurable.
+- Algo que no cumple `docs/estandares.md` (por ejemplo: una carga que duplica si se
+  reintenta, una tabla de plata sin pruebas en dbt, una fuente sin frescura que debería
+  tenerla, un paso que no deja constancia ni log) o una práctica nueva sin su fila y
+  su fuente en ese archivo.
 
 ## Qué devolvés
 

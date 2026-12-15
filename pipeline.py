@@ -11,17 +11,18 @@ Pasos:
   4. Bronce             spark/bronce.py
   5. Plata              spark/plata.py
   6. Validación         spark/validar_plata.py
-  7. dbt: medir y oro   dbt run   (calidad y las métricas de oro)
-  8. dbt: probar        dbt test
-  9. Excel de calidad   gobierno/exportar_calidad.py
- 10. Estructura         gobierno/exportar_estructura.py (consultas 1, 2 y 3 para Vigía)
- 11. Publicar oro       gobierno/publicar_oro.py (oro en CSV para el tablero: publicado/ y PUBLICAR_EN)
- 12. Documentación      dbt docs generate en target/docs (la página web de dbt: recorrido.py docs)
+  7. dbt: frescura      dbt source freshness (avisa si el origen dejó de mandar datos)
+  8. dbt: medir y oro   dbt run   (calidad y las métricas de oro)
+  9. dbt: probar        dbt test
+ 10. Excel de calidad   gobierno/exportar_calidad.py
+ 11. Estructura         gobierno/exportar_estructura.py (consultas 1, 2 y 3 para Vigía)
+ 12. Publicar oro       gobierno/publicar_oro.py (oro en CSV para el tablero: publicado/ y PUBLICAR_EN)
+ 13. Documentación      dbt docs generate en target/docs (la página web de dbt: recorrido.py docs)
 
 El DBA imaginario (dba/dba_imaginario.py) no es un paso: corrige en el sistema de
 origen cuando quiere, y la corrida siguiente lo toma en "Extraer del origen".
 
-Si un paso falla, se detiene ahí, salvo las pruebas de dbt: si fallan, igual se
+Si un paso falla, se detiene ahí, salvo la frescura y las pruebas de dbt: si fallan, igual se
 exporta el Excel (Vigía tiene que enterarse justamente cuando la calidad es
 mala) y el comando termina con error.
 
@@ -58,6 +59,8 @@ PASOS = [
     ("Bronce", [PY, "spark/bronce.py"], "frena"),
     ("Plata", [PY, "spark/plata.py"], "frena"),
     ("Validación de plata", [PY, "spark/validar_plata.py"], "frena"),
+    # Frescura antes de construir: si el origen dejó de mandar, avisa (no frena).
+    ("dbt: frescura del origen", [DBT, "source", "freshness", "--target-path", "target/frescura"], "sigue"),
     ("dbt: medir y oro", [DBT, "run"], "frena"),
     ("dbt: probar", [DBT, "test"], "sigue"),
     ("Excel de calidad", [PY, "gobierno/exportar_calidad.py"], "frena"),

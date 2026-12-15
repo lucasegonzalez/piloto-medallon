@@ -369,6 +369,23 @@ def ultimo_dba() -> str | None:
     return linea
 
 
+def ingesta_y_frescura() -> str | None:
+    """Marca de agua de los pagos y frescura del origen según dbt (si ya corrieron)."""
+    lineas = []
+    marca = (leer_json(ESTADO / "marca_de_agua.json") or {}).get("pagos")
+    if marca:
+        lineas.append(f"Ingesta incremental de pagos: marca de agua {corto(fecha_iso(marca.get('marca')))}; "
+                      f"última extracción trajo {marca.get('nuevos')} nuevos "
+                      f"({marca.get('descartados_por_solape')} ya habían entrado).")
+    fresc = leer_json(BASE / "target" / "frescura" / "sources.json")
+    if fresc:
+        viejas = [r["unique_id"].split(".")[-1] for r in fresc.get("results", [])
+                  if str(r.get("status", "")).lower() != "pass"]
+        lineas.append("Frescura del origen: " + (f"vieja en {', '.join(viejas)} (dbt source freshness)."
+                                                 if viejas else "al día."))
+    return "\n".join(lineas) or None
+
+
 def hallazgos_en_vigia() -> str:
     try:
         with urllib.request.urlopen(f"{VIGIA_URL}/api/mejoras", timeout=2) as r:
@@ -412,6 +429,9 @@ def main() -> int:
     dba = ultimo_dba()
     if dba:
         print(dba)
+    ingesta = ingesta_y_frescura()
+    if ingesta:
+        print(ingesta)
 
     print()
     if p.proximo:

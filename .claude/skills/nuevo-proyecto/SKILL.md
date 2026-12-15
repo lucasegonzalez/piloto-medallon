@@ -52,6 +52,12 @@ Preparar los entornos como dice el README (`.venv`, `.jdk`, `.venv-airflow`).
 | `models/fuentes.yml` y `models/entrada/` | Las tablas de plata del proyecto y sus pruebas |
 | `models/oro/` | La métrica del glosario del proyecto |
 | `gobierno/leer_reglas.py` y `leer_glosario.py` | Nada: leen la carpeta de Vigía que les digas |
+| `origen_sql/extraer.py` | Qué tablas son foto completa y cuáles incrementales (clave, columna de marca de agua, solape) |
+| `models/fuentes.yml` (`freshness`) | Cada cuánto tiene que llegar algo nuevo de cada fuente |
+
+Antes de adaptar, leé `docs/estandares.md`: lo que dice vale igual para el proyecto nuevo
+(ingesta idempotente, conservación, pruebas, frescura, log por corrida). Lo que cambia por
+cliente son las reglas de negocio, y esas van en su Vigía.
 
 Se corre con la carpeta de **su** Vigía:
 

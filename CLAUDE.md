@@ -41,6 +41,13 @@ Las métricas de oro también vienen de Vigía (glosario): `gobierno/metricas_or
 `macros/generado_metricas_vigia.sql` y `models/oro/generado_metricas.md` se generan
 con `gobierno/leer_glosario.py` y no se editan a mano.
 
+## Estándares
+
+`docs/estandares.md` tiene las reglas de plataforma por etapa (ingesta idempotente e
+incremental, conservación, pruebas, frescura, logging, seguridad), cada una con cómo se
+comprueba y su fuente. Un cambio que se aparte de un estándar lo dice en ese archivo; las
+reglas de negocio no van ahí: viven en Vigía.
+
 ## Estado y circuito
 
 `estado.py` (dónde estoy, próximo paso) y `pipeline.py` (correr todo en orden) son

@@ -34,6 +34,7 @@ select
         when codigo = 'carrera_inexistente' then 'carrera'
         when codigo = 'factura_inexistente' then 'nro_factura'
         when codigo = 'duplicado_exacto'    then '(toda la fila)'
+        when codigo = 'clave_repetida'      then 'nro_pago'
         else codigo
     end as columna,
     case
@@ -43,6 +44,7 @@ select
         when codigo = 'carrera_inexistente' then 'La carrera no existe en carreras'
         when codigo = 'factura_inexistente' then 'La factura no existe en facturas'
         when codigo = 'duplicado_exacto'    then 'Fila repetida exacta (llegó dos veces)'
+        when codigo = 'clave_repetida'      then 'El pago ya había llegado en otra carga (revisar la marca de agua)'
         else 'Otro: ' || codigo
     end as que_fallo,
     case when codigo like 'vigia:%' then 'Vigía (el área)' else 'Pipeline (mecánica)' end as quien_define_la_regla,

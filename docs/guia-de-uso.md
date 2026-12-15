@@ -69,6 +69,9 @@ se pasan archivos.
 | Lo que corrigió el DBA y lo que quedó pendiente de otras áreas | Vigía → Control → Circuito → parada **Lista al DBA**; o `estado.py` |
 | Oro para el tablero (Looker Studio) | `publicado/*.csv` (y la carpeta de `PUBLICAR_EN`, por ejemplo Google Drive) |
 | El caminito con qué falló, cuándo y qué expectativa no se cumple | Vigía → **Control → Circuito** (con `FARO_CIRCUITO` apuntando a `lakehouse/_estado`). Sin Vigía: `lakehouse/_estado/circuito.json` o la skill `como-venimos` |
+| Hasta dónde se trajeron los pagos (marca de agua) y si el origen sigue mandando datos | `estado.py` (líneas "Ingesta incremental" y "Frescura del origen"); Vigía → Circuito → expectativas de frescura |
+| El log de cada corrida (qué paso, cuándo, cuánto tardó, cómo terminó) | `lakehouse/_estado/logs/<corrida>.jsonl` (ver `docs/estandares.md`, "Logging") |
+| Qué práctica sigue cada etapa y de dónde sale | `docs/estandares.md` |
 | Cada paso de una corrida en verde o rojo, con su registro | Airflow: `airflow_local.py levantar` → http://localhost:8080 → `piloto_medallon` → **Grid** (y `estado.py` dice cómo terminó la última) |
 
 Para ver filas de la cuarentena (necesita haber corrido alguna vez
@@ -159,9 +162,27 @@ y rojo: `airflow_local.py levantar`, http://localhost:8080, botón ▶ en `pilot
 y después Ctrl+C para apagarlo (prendido ocupa ~770 MB). Una tarea en rojo: clic en el
 cuadrado → **Logs**. Ver `docs/aprendizaje/etapa-08-airflow-a-mano.md`.
 
+**…quiero simular que entran pagos nuevos (ingesta incremental).**
+`.venv/bin/python origen_sql/simular_dia.py --pagos 25` (con `--atrasados 3`, algunos con
+hora anterior a la marca de agua) y después `pipeline.py`: "Extraer del origen" trae solo
+los nuevos a `origen/pagos_inc_<fecha>.csv`. Ver `docs/aprendizaje/etapa-10-buenas-practicas.md`.
+
+**…la frescura avisa que el origen está viejo.**
+No llegó nada nuevo a bronce en los días que pide `models/fuentes.yml` (`freshness`). En
+el piloto alcanza con `simular_dia.py` y `pipeline.py`; con una fuente real, preguntar al
+DBA si el origen dejó de mandar o si la extracción no corrió.
+
+**…validar_plata falla con pagos repetidos.**
+Un mismo pago entró dos veces por la ingesta incremental (por ejemplo, alguien copió a
+mano un `pagos_inc_*.csv`). Plata está bien (el repetido quedó en cuarentena), pero hay
+que sacar el archivo sobrante de `origen/` y empezar de cero (abajo). Ver
+`docs/estandares.md`, "Ingesta incremental".
+
 **…quiero empezar de cero con los datos.**
-Borrar `lakehouse/` y `piloto_medallon.duckdb`, y correr `generar_datos.py` y después
-`pipeline.py`. Los datos son inventados: no se pierde nada real.
+Borrar `lakehouse/` y `piloto_medallon.duckdb`, y correr `generar_datos.py`,
+`origen_sql/crear_base.py --rehacer` (borra también los `pagos_inc_*.csv` y la marca de
+agua de la base anterior) y después `pipeline.py`. Los datos son inventados: no se
+pierde nada real.
 
 ## Cada etapa nueva
 

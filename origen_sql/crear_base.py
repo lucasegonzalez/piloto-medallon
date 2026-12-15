@@ -39,6 +39,21 @@ TABLAS = {
 }
 
 
+# Momento en que el sistema de origen registró cada pago (como un "created_at").
+# Los pagos de la carga inicial tienen todos el mismo; los nuevos, la hora en que
+# entraron. Es lo que usa la marca de agua para traer solo lo nuevo.
+ALTA_INICIAL = "2026-01-01T00:00:00+00:00"
+
+
+def asegurar_alta(con: sqlite3.Connection) -> None:
+    """Agrega la columna _alta a pagos si la base es de antes (sirve para bases viejas)."""
+    columnas = [r[1] for r in con.execute("PRAGMA table_info(pagos)")]
+    if "_alta" not in columnas:
+        con.execute("ALTER TABLE pagos ADD COLUMN _alta TEXT")
+        con.execute("UPDATE pagos SET _alta = ?", [ALTA_INICIAL])
+        con.commit()
+
+
 def crear(con: sqlite3.Connection) -> dict[str, int]:
     cuenta = {}
     for tabla, archivos in TABLAS.items():
@@ -55,6 +70,7 @@ def crear(con: sqlite3.Connection) -> dict[str, int]:
                             f"VALUES ({marcas})", filas)
             n += len(filas)
         cuenta[tabla] = n
+    asegurar_alta(con)
     # El control de errores sembrados vive con los datos: el DBA lo descuenta al
     # corregir, y validar_plata compara la cuarentena contra lo que queda.
     sembrados = json.loads((ORIGEN / "errores_sembrados.json").read_text(encoding="utf-8"))
@@ -74,6 +90,14 @@ def main() -> int:
         return 1
     BD.parent.mkdir(exist_ok=True)
     BD.unlink(missing_ok=True)
+    # Una base nueva no tiene los pagos incrementales de la anterior: se va su rastro.
+    viejos = sorted(ORIGEN.glob("pagos_inc_*.csv"))
+    for f in viejos:
+        f.unlink()
+    (BASE / "lakehouse" / "_estado" / "marca_de_agua.json").unlink(missing_ok=True)
+    if viejos:
+        print(f"Borré {len(viejos)} archivo(s) pagos_inc_*.csv y la marca de agua de la base anterior. "
+              "Para que bronce tampoco los tenga, empezá de cero (docs/guia-de-uso.md).")
     with sqlite3.connect(BD) as con:
         cuenta = crear(con)
     print(f"Sistema de origen armado: {BD.relative_to(BASE)}")

@@ -32,6 +32,8 @@ ACTUAL = ESTADO / "circuito.json"
 HISTORIAL = ESTADO / "circuito-historial.jsonl"
 RESULTADOS_DBT = BASE / "target" / "run_results.json"
 MANIFIESTO_DBT = BASE / "target" / "manifest.json"
+# dbt source freshness escribe en su propia carpeta para no pisar run_results.json de dbt test.
+FRESCURA_DBT = BASE / "target" / "frescura" / "sources.json"
 
 # Qué es cada paso, para quien mira el circuito. La clave es el id del paso
 # (id_de(nombre) de PASOS en pipeline.py). Un paso nuevo sin entrada acá
@@ -77,7 +79,16 @@ QUE_ES = {
         "que_hace": "Compuerta: no se perdió ninguna fila (bronce = plata + cuarentena) y la cuarentena tiene lo esperado.",
         "constancia": "validar_plata",
         "si_falla": ["No sigas a dbt: se perdió una fila o la cuarentena no tiene lo esperado.",
-                     "Mirá qué control salió con ✗ en la salida de spark/validar_plata.py."],
+                     "Mirá qué control salió con ✗ en la salida de spark/validar_plata.py.",
+                     "Si son pagos repetidos (duplicado_exacto o clave_repetida que no se esperaban): entró dos veces "
+                     "un mismo pago por la ingesta incremental; ver docs/estandares.md, «Ingesta incremental»."],
+    },
+    "dbt_frescura_del_origen": {
+        "herramienta": "dbt + DuckDB", "zona": "dbt",
+        "que_hace": "Frescura: mira hace cuánto entró el último dato de cada fuente en bronce y avisa si el origen dejó de mandar.",
+        "si_falla": ["Mirá abajo qué fuente está vieja y desde cuándo.",
+                     "Si el origen dejó de mandar: .venv/bin/python origen_sql/simular_dia.py (en el piloto) o preguntá al DBA.",
+                     "Los límites (aviso y error) están en models/fuentes.yml, en freshness."],
     },
     "dbt_medir_y_oro": {
         "herramienta": "dbt + DuckDB", "zona": "dbt",
@@ -152,6 +163,35 @@ def _escribir(datos: dict) -> None:
     os.replace(tmp, ACTUAL)
 
 
+# --- log estructurado -----------------------------------------------------------
+# Un archivo JSON Lines por corrida (lakehouse/_estado/logs/<corrida>.jsonl): una línea
+# por evento, siempre con el id de la corrida, la hora, el nivel y el paso. Sirve para
+# filtrar y contar (jq, DuckDB) en vez de leer salidas de consola. Nunca valores de filas.
+# Se guardan las últimas LOGS_A_GUARDAR corridas. Ver docs/estandares.md.
+LOGS = ESTADO / "logs"
+LOGS_A_GUARDAR = int(os.environ.get("LOGS_A_GUARDAR", "30"))
+
+
+def _log(datos: dict, evento: str, nivel: str = "info", **campos) -> None:
+    try:
+        corrida = datos["corrida"]["id"]
+        LOGS.mkdir(parents=True, exist_ok=True)
+        nombre = "".join(c if c.isalnum() or c in "-_." else "_" for c in corrida)
+        with (LOGS / f"{nombre}.jsonl").open("a", encoding="utf-8") as f:
+            f.write(json.dumps({"hora": ahora(), "nivel": nivel, "corrida": corrida,
+                                "origen": datos["corrida"].get("origen"), "evento": evento,
+                                **{k: v for k, v in campos.items() if v is not None}},
+                               ensure_ascii=False, default=str) + "\n")
+    except OSError:
+        pass   # el log nunca frena el pipeline
+
+
+def _podar_logs() -> None:
+    viejos = sorted(LOGS.glob("*.jsonl"), key=lambda f: f.stat().st_mtime)[:-LOGS_A_GUARDAR or None]
+    for f in viejos:
+        f.unlink(missing_ok=True)
+
+
 def anotar(nombre: str, **datos) -> None:
     """Constancia de un paso (como entorno.anotar_paso, para scripts de gobierno/)."""
     ESTADO.mkdir(parents=True, exist_ok=True)
@@ -187,6 +227,7 @@ def iniciar_corrida(corrida_id: str, origen: str, pasos: list[tuple[str, list[st
         "dba": _dba(),
     }
     _escribir(datos)
+    _log(datos, "corrida_empieza", pasos=len(pasos))
     return datos
 
 
@@ -224,6 +265,7 @@ def empezar_paso(paso_id: str) -> None:
     p = _paso(datos, paso_id)
     p.update(estado="corriendo", inicio=ahora(), fin=None, segundos=None, motivo=None, detalle={})
     _escribir(datos)
+    _log(datos, "paso_empieza", paso=paso_id, herramienta=p.get("herramienta"))
 
 
 def terminar_paso(paso_id: str, ok: bool, motivo: str | None = None) -> None:
@@ -243,6 +285,11 @@ def terminar_paso(paso_id: str, ok: bool, motivo: str | None = None) -> None:
         datos["expectativas"] += expectativas_dbt(p.get("inicio"))
         if ok and any(e["estado"] == "warn" for e in datos["expectativas"]):
             p["estado"] = "aviso"
+    if paso_id == "dbt_frescura_del_origen":
+        datos["expectativas"] = [e for e in datos["expectativas"] if e["tipo"] != "frescura"]
+        datos["expectativas"] += expectativas_frescura(p.get("inicio"))
+        if ok and any(e["estado"] == "warn" for e in datos["expectativas"] if e["tipo"] == "frescura"):
+            p["estado"] = "aviso"
     if paso_id == "excel_de_calidad":
         medida = _constancia("calidad_medida", p.get("inicio")) or {}
         datos["expectativas"] = [e for e in datos["expectativas"] if e["tipo"] != "regla_vigia"]
@@ -251,6 +298,9 @@ def terminar_paso(paso_id: str, ok: bool, motivo: str | None = None) -> None:
     if paso_id == "validacion_de_plata" and not datos["cuarentena"]:
         datos["cuarentena"] = (p["detalle"] or {}).get("cuarentena_por_motivo", [])
     _escribir(datos)
+    _log(datos, "paso_termina", {"ok": "info", "aviso": "aviso"}.get(p["estado"], "error"),
+         paso=paso_id, estado=p["estado"], segundos=p.get("segundos"), motivo=motivo,
+         detalle=p["detalle"] or None)
 
 
 def saltear_paso(paso_id: str, motivo: str, estado: str = "salteado",
@@ -263,6 +313,7 @@ def saltear_paso(paso_id: str, motivo: str, estado: str = "salteado",
         return
     p.update(estado=estado, motivo=motivo)
     _escribir(datos)
+    _log(datos, "paso_salteado", "aviso", paso=paso_id, estado=estado, motivo=motivo)
 
 
 def cerrar_corrida() -> dict | None:
@@ -280,6 +331,10 @@ def cerrar_corrida() -> dict | None:
     c["fin"] = ahora()
     c["estado"] = "fallo" if fallas else ("aviso" if avisos else "ok")
     _escribir(datos)
+    _log(datos, "corrida_termina", {"ok": "info", "aviso": "aviso"}.get(c["estado"], "error"),
+         estado=c["estado"], fallas=fallas or None, avisos=avisos or None,
+         expectativas_que_fallan=sum(1 for e in datos["expectativas"] if e["estado"] in ("fail", "error", "debajo")))
+    _podar_logs()
     HISTORIAL.parent.mkdir(parents=True, exist_ok=True)
     with HISTORIAL.open("a", encoding="utf-8") as f:
         f.write(json.dumps({
@@ -348,6 +403,11 @@ def _detalle(paso_id: str, desde: str | None) -> dict:
         return _resumen_dbt("run", desde)
     if paso_id == "dbt_probar":
         return _resumen_dbt("test", desde)
+    if paso_id == "dbt_frescura_del_origen":
+        cuenta: dict[str, int] = {}
+        for e in expectativas_frescura(desde):
+            cuenta[e["estado"]] = cuenta.get(e["estado"], 0) + 1
+        return {"resultados": cuenta} if cuenta else {}
     return {}
 
 
@@ -405,6 +465,55 @@ def expectativas_dbt(desde: str | None = None) -> list[dict]:
         })
     orden = {"error": 0, "fail": 1, "warn": 2}
     salida.sort(key=lambda e: (orden.get(e["estado"], 3), e["nombre"]))
+    return salida
+
+
+def _duracion(segundos: float | None) -> str:
+    if segundos is None:
+        return "?"
+    if segundos < 3600:
+        return f"{segundos / 60:.0f} min"
+    if segundos < 2 * 86400:
+        return f"{segundos / 3600:.0f} h"
+    return f"{segundos / 86400:.0f} días"
+
+
+def expectativas_frescura(desde: str | None = None) -> list[dict]:
+    """Cada fuente con frescura configurada como una expectativa: hace cuánto entró
+    el último dato y contra qué límites. Solo fechas y estados, nunca valores."""
+    r = _leer(FRESCURA_DBT)
+    if not r:
+        return []
+    cuando = r.get("metadata", {}).get("generated_at")
+    if desde and cuando:
+        try:
+            if datetime.fromisoformat(cuando.replace("Z", "+00:00")) < datetime.fromisoformat(desde):
+                return []
+        except ValueError:
+            pass
+    salida = []
+    for x in r.get("results", []):
+        partes = x.get("unique_id", "").split(".")   # source.proyecto.fuente.tabla
+        crit = x.get("criteria") or {}
+        periodo = {"minute": "min", "hour": "h", "day": "días"}
+        limites = ", ".join(f"{nombre} a los {c['count']} {periodo.get(c['period'], c['period'])}"
+                            for nombre, c in (("aviso", crit.get("warn_after")), ("error", crit.get("error_after")))
+                            if c and c.get("count"))
+        estado = {"runtime error": "error"}.get(x.get("status"), x.get("status"))
+        salida.append({
+            "tipo": "frescura",
+            "nombre": f"frescura_{partes[-1]}" if partes else "frescura",
+            "que_revisa": "Que el origen siga mandando datos nuevos (hace cuánto entró el último a bronce)",
+            "sobre": ".".join(partes[-2:]) if len(partes) >= 2 else None,
+            "columna": None,
+            "severidad": "error" if crit.get("error_after", {}).get("count") else "warn",
+            "estado": estado,
+            "filas": None,
+            "mensaje": (f"último dato hace {_duracion(x.get('max_loaded_at_time_ago_in_s'))}"
+                        + (f" ({limites})" if limites else ""))
+                       if x.get("max_loaded_at_time_ago_in_s") is not None else (x.get("error") or "")[:200] or None,
+            "cuando": cuando,
+        })
     return salida
 
 

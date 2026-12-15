@@ -214,3 +214,11 @@ El origen es una base SQLite que hace de SQL de la institución inventada
 El DBA imaginario (`dba/dba_imaginario.py`) corrige en esa base lo que le marca la lista
 de errores, y la corrida siguiente lo comprueba. El último paso publica oro en CSV
 (`publicado/`) para Looker Studio. Detalle: `docs/aprendizaje/etapa-09-dba-imaginario.md`.
+
+## Buenas prácticas: estándares, ingesta incremental, frescura y logs
+
+`docs/estandares.md` reúne las reglas de plataforma de cada etapa, con cómo se comprueban
+y de dónde salen. Los pagos entran de forma incremental (marca de agua y solape de 48 h,
+sin duplicar aunque se repita la carga): para probarlo, `origen_sql/simular_dia.py`. dbt
+mide la frescura del origen y cada corrida deja un log JSON en `lakehouse/_estado/logs/`.
+Detalle: `docs/aprendizaje/etapa-10-buenas-practicas.md`.
