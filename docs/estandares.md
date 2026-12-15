@@ -27,6 +27,7 @@ sus reglas de Vigía. Un estándar de plataforma cambia para todos, o no cambia.
 | Ingesta | Tablas de hechos que solo crecen: incremental con marca de agua | Pagos nuevos con `_alta` posterior a la marca, ventana de solape de 48 h | `validar_plata.py`, control 5; `simular_dia.py --atrasados 3` | [Microsoft, high watermark](https://techcommunity.microsoft.com/blog/fasttrackforazureblog/robust-data-ingestion-with-high-watermarking/3707480) |
 | Ingesta | Tablas chicas o que cambian: foto completa | Carreras, alumnos y facturas se exportan enteras | Si no cambiaron, el CSV queda idéntico y bronce lo saltea | idem |
 | Bronce | Guardar lo que llegó tal cual, con columnas técnicas | `_ingested_at`, `_source_file`, `_file_sha256`, `_batch_id`; Delta con historial | `DESCRIBE HISTORY` / time travel | [Databricks, medallón](https://docs.databricks.com/aws/en/lakehouse/medallion) |
+| Bronce y plata | Fechas como instante UTC explícito | Spark escribe Parquet con `TIMESTAMP_MICROS` (UTC), no con el INT96 viejo | Frescura con edad positiva y real; `parquet_schema` dice `isAdjustedToUTC=1` | [Spark, opciones de Parquet](https://spark.apache.org/docs/latest/sql-data-sources-parquet.html) |
 | Plata | No escribir a plata directo desde la ingesta: siempre desde bronce | `plata.py` lee bronce con `leer_bronce` | Revisión de código | [Databricks, medallón](https://docs.databricks.com/aws/en/lakehouse/medallion) |
 | Plata | Conservación: nada se pierde | bronce = plata + cuarentena, por tabla | `validar_plata.py`, control 1 (compuerta 1) | Práctica de este piloto |
 | Plata | Una clave, una fila | Copias exactas → `duplicado_exacto`; clave repetida entre cargas → `clave_repetida` | `validar_plata.py`, controles 3 y 5 | Práctica de este piloto |
@@ -102,6 +103,16 @@ la tarea de Airflow; el JSON es el índice para saber dónde mirar.
   van a tener `retries=2`; los de cálculo, no.
 - **Frescura sobre `_ingested_at`.** Mide hace cuánto entró algo nuevo a bronce, no la
   fecha de negocio (las fechas inventadas son de 2025 y siempre darían "vieja").
+
+## Lección: zona horaria
+
+Spark 3.5 escribe por defecto las fechas en Parquet como INT96, un formato viejo que no
+dice si la hora es UTC. DuckDB, al leer esos archivos a través de Delta, los tomaba como
+hora local: en una Mac en −03:00 la frescura daba "hace −170 min". Con
+`spark.sql.parquet.outputTimestampType=TIMESTAMP_MICROS` cada fecha queda marcada como
+UTC y cualquier lector la interpreta igual. Regla general: guardar siempre instantes en
+UTC y convertir a hora local solo al mostrar. Los datos escritos antes del cambio siguen
+en INT96: hay que reconstruir `lakehouse/` (son datos inventados).
 
 ## Cómo se cambia un estándar
 

@@ -83,6 +83,9 @@ def build_spark() -> SparkSession:
                 "org.apache.spark.sql.delta.catalog.DeltaCatalog")
         .config("spark.sql.warehouse.dir", str(LAKEHOUSE / "spark-warehouse"))
         .config("spark.ui.enabled", os.environ.get("SPARK_UI", "false"))
+        # Fechas en Parquet como instante UTC explícito (no el INT96 viejo, que otros lectores,
+        # como la extensión Delta de DuckDB, interpretan como hora local). Ver docs/estandares.md.
+        .config("spark.sql.parquet.outputTimestampType", "TIMESTAMP_MICROS")
         # Fechas imposibles (31/02) -> null en vez de excepción.
         .config("spark.sql.legacy.timeParserPolicy", "CORRECTED")
         .config("spark.sql.ansi.enabled", "false")

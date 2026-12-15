@@ -75,6 +75,9 @@ def build_spark() -> SparkSession:
                 "org.apache.spark.sql.delta.catalog.DeltaCatalog")
         .config("spark.sql.warehouse.dir", str(LAKEHOUSE / "spark-warehouse"))
         .config("spark.ui.enabled", os.environ.get("SPARK_UI", "false"))
+        # Fechas en Parquet como instante UTC explícito (no el INT96 viejo, que otros lectores,
+        # como la extensión Delta de DuckDB, interpretan como hora local). Ver docs/estandares.md.
+        .config("spark.sql.parquet.outputTimestampType", "TIMESTAMP_MICROS")
     )
     spark = configure_spark_with_delta_pip(builder).getOrCreate()
     spark.sparkContext.setLogLevel("WARN")
