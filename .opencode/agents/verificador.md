@@ -37,11 +37,16 @@ en el orden real, y decir si coincide con lo esperado. No arreglás nada y no un
 Los números absolutos dependen de lo que ya pasó en el origen. Antes de comparar,
 fijate en cuál de estos escenarios estás y usá esa columna:
 
-- **A. Datos recién generados**: no existe `lakehouse/_estado/dba.json` y no hay
+Para saber si el DBA corrigió, mirá `dba/sql/`: ahí queda un `*_correcciones.sql` por
+cada vez que corrió, y sobrevive a "empezar de cero" (`lakehouse/_estado/dba.json` no:
+se borra con el lakehouse).
+
+- **A. Datos recién generados**: `dba/sql/` vacío o inexistente y ningún
   `origen/pagos_inc_*.csv`.
-- **B. Después del DBA** (`--porcentaje 60`): existe `dba.json`, sin `pagos_inc_*.csv`.
-- **C. Después del DBA y de 35 pagos simulados** (25 + 10 con 3 atrasados): existe
-  `dba.json` y hay 2 archivos `pagos_inc_*.csv`. Es el estado de la Mac desde el 15/12.
+- **B. Después del DBA** (`--porcentaje 60`): hay archivos en `dba/sql/` y ningún
+  `pagos_inc_*.csv`.
+- **C. Después del DBA y de 35 pagos simulados** (25 + 10 con 3 atrasados): hay archivos
+  en `dba/sql/` y 2 `pagos_inc_*.csv`. Es el estado de la Mac desde el 15/12.
 
 Si no coincide con ninguno, no inventes un esperado: comprobá las invariantes (abajo)
 y decile a Lucas en qué estado está el origen.
