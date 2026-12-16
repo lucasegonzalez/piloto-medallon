@@ -1,0 +1,13 @@
+# A quién le llega cada aviso (gobierno/avisos.py). Direcciones de PRUEBA (example.com):
+# para probar, cambialas por direcciones tuyas. Nunca direcciones reales del trabajo en
+# este repositorio. Los avisos se arman como BORRADORES: nada se manda solo.
+remitente: "Equipo de datos <datos@example.com>"
+areas:
+  Tesorería: tesoreria@example.com
+  Secretaría Académica: academica@example.com
+  Equipo de datos: datos@example.com
+# Quién recibe qué (por qué existe cada aviso):
+#   - Tesorería (dueña de la métrica): si la métrica no quedó certificada o saltó mucho.
+#   - Cada área dueña de una tabla (según Vigía): qué registros revisar en el origen,
+#     solo cuando la cuenta cambia respecto del último aviso.
+#   - Equipo de datos: si el pipeline falla.

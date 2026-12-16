@@ -56,3 +56,6 @@ publicado/
 !.env.example
 *.pem
 *.key
+
+# Borradores de avisos (pueden tener direcciones de prueba tuyas).
+comunicaciones/

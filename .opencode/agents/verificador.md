@@ -76,6 +76,8 @@ y decile a Lucas en qué estado está el origen.
 | Revisión de seguridad | `RESULTADO: sin hallazgos` |
 | Perfil de los datos | 26 columnas; la primera vez "primera corrida"; después, "sin cambios grandes" si el origen no cambió |
 | Base de conocimiento | `RESULTADO: ontología consistente` (unos 270 registros) |
+| Publicar oro | `Oro CERTIFICADO publicado` y `publicado/_estado_publicacion.csv` con `certificada` = `si` |
+| Avisos | En la primera corrida, un borrador por área con errores (Secretaría Académica + Tesorería = total de la lista al DBA); en la segunda, `nada para avisar` |
 | Documentación | `.venv/bin/python gobierno/revisar_docs.py` → `RESULTADO: sigue el estándar` |
 | Pruebas unitarias | `.venv/bin/python -m pytest pruebas -q` → todas pasan |
 | Registro del circuito | 17 pasos, ninguno en `fallo` |

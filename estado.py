@@ -305,19 +305,19 @@ def paso_oro(p: Pasos, medido: datetime | None) -> None:
     corte, total, con_deuda, alumnos, fuera, estado = fila
     numero = (f"deuda vencida al {corte:%d/%m/%Y}: {pesos(total)} en {con_deuda} de {alumnos} "
               f"alumnos (+ {pesos(fuera)} fuera de la métrica)")
-    res = leer_json(RESULTADOS_DBT) or {}
-    pruebas_oro = [r for r in res.get("results", []) if "oro_" in r["unique_id"]]
-    fallan = [r for r in pruebas_oro if r["status"] in ("fail", "error")]
-    if estado != "acordado":
-        p.agregar(MAL, "Oro: métrica", f"{numero}. NO certificada: en el glosario está \"{estado}\"",
-                  f"acordala en Vigía ({VIGIA_URL}/glosario) y corré {PY} pipeline.py")
-    elif not pruebas_oro:
-        p.agregar(MAL, "Oro: métrica", f"{numero}. Falta probarla", ".venv/bin/dbt test")
-    elif fallan:
-        p.agregar(MAL, "Oro: métrica", f"{numero}. NO certificada: fallan {len(fallan)} pruebas de oro",
-                  ".venv/bin/dbt test --select oro  (y leé qué prueba falla)")
-    else:
+    sys.path.insert(0, str(BASE / "gobierno"))
+    import certificacion   # la misma regla que usa publicar_oro.py
+    cert = certificacion.evaluar(estado, leer_json(RESULTADOS_DBT))
+    if cert["certificada"]:
         p.agregar(OK, "Oro: métrica", f"CERTIFICADA. {numero}")
+    elif estado != "acordado":
+        p.agregar(MAL, "Oro: métrica", f"{numero}. NO certificada: {cert['motivo']}",
+                  f"acordala en Vigía ({VIGIA_URL}/glosario) y corré {PY} pipeline.py")
+    elif "falta correr" in cert["motivo"]:
+        p.agregar(MAL, "Oro: métrica", f"{numero}. Falta probarla", ".venv/bin/dbt test")
+    else:
+        p.agregar(MAL, "Oro: métrica", f"{numero}. NO certificada: {cert['motivo']}",
+                  ".venv/bin/dbt test --select oro  (y leé qué prueba falla)")
 
 
 def paso_excel(p: Pasos, medido: datetime | None) -> datetime | None:
@@ -422,6 +422,28 @@ def conocimiento() -> str | None:
             + " (gobierno/exportes/conocimiento.jsonl).")
 
 
+def linea_publicacion() -> str | None:
+    import csv
+    archivo = BASE / "publicado" / "_estado_publicacion.csv"
+    if not archivo.is_file():
+        return None
+    with archivo.open(encoding="utf-8", newline="") as f:
+        e = next(csv.DictReader(f), {})
+    if e.get("certificada") == "si":
+        return f"Tablero: publicado el dato certificado del {e.get('dato_certificado_al', '')[:16]}."
+    return (f"Tablero: la última corrida NO se publicó ({e.get('motivo', '')}). "
+            f"Sigue el dato certificado del {(e.get('dato_certificado_al') or 'ninguno')[:16]}.")
+
+
+def linea_avisos() -> str | None:
+    paso = leer_json(ESTADO / "avisos.json")
+    if not paso:
+        return None
+    n = paso.get("borradores", 0)
+    return (f"Avisos: {n} borrador(es) para revisar en comunicaciones/{paso.get('carpeta')}/LEEME.md"
+            if n else "Avisos: nada nuevo para avisar.")
+
+
 def hallazgos_en_vigia() -> str:
     try:
         with urllib.request.urlopen(f"{VIGIA_URL}/api/mejoras", timeout=2) as r:
@@ -477,6 +499,9 @@ def main() -> int:
     con = conocimiento()
     if con:
         print(con)
+    for linea in (linea_publicacion(), linea_avisos()):
+        if linea:
+            print(linea)
 
     print()
     if p.proximo:

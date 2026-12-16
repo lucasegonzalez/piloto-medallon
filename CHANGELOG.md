@@ -8,6 +8,20 @@ eso pasa a una versión nueva.
 
 ## [Sin publicar]
 
+### Agregado
+- Paso "Avisos" (`gobierno/avisos.py`): borradores de mail en `comunicaciones/` solo cuando
+  pasa algo que pide una acción, por área y sin repetir; destinatarios en
+  `gobierno/destinatarios.yml`. Si el pipeline frena, un borrador al equipo de datos.
+- `publicado/_estado_publicacion.csv`: de cuándo es el dato publicado y si está certificado.
+- `tablero/importar_publicado.gs` (de Drive a Google Sheets) y `docs/tablero-looker.md`
+  (flujo, armado del tablero en Looker Studio y cómo compartirlo).
+- Decisión 0011: tablero para mirar, mail para avisar, kanban para hacer.
+
+### Cambiado
+- Solo se publica lo certificado: si la métrica no queda certificada, lo publicado no se
+  pisa. La regla de certificación vive en `gobierno/certificacion.py` (la usan
+  `estado.py` y `publicar_oro.py`).
+
 ## [0.11.0] - 2026-12-16
 
 ### Agregado

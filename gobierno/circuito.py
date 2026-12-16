@@ -108,6 +108,14 @@ QUE_ES = {
                      "Si no la tiene, revisá la última carga de esa tabla en bronce y preguntale al DBA.",
                      "Los límites están en gobierno/monitoreo.yml (se cambian con una rama)."],
     },
+    "avisos": {
+        "herramienta": "Python", "zona": "tablero",
+        "que_hace": "Arma borradores de mail (comunicaciones/) solo cuando pasa algo que pide una acción: métrica sin certificar, salto grande, registros para revisar por área.",
+        "constancia": "avisos",
+        "si_falla": ["Un fallo acá no cambia los datos: los avisos se pueden armar de nuevo.",
+                     "Revisá gobierno/destinatarios.yml (YAML bien escrito, un área por línea).",
+                     "Reintentá: .venv/bin/python gobierno/avisos.py"],
+    },
     "base_de_conocimiento": {
         "herramienta": "Python", "zona": "vigia",
         "que_hace": "Controla la ontología (entidades, relaciones y dominios contra los datos y las pruebas de dbt) y arma la base de conocimiento para personas y máquinas.",

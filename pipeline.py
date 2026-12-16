@@ -21,7 +21,8 @@ Pasos:
  14. Publicar oro       gobierno/publicar_oro.py (oro del rol "tablero", en CSV: publicado/ y PUBLICAR_EN)
  15. Seguridad          gobierno/revisar_seguridad.py (nada personal publicado, sin credenciales en el repo)
  16. Conocimiento       gobierno/base_conocimiento.py (ontología controlada + conocimiento.jsonl para buscar y para una IA)
- 17. Documentación      dbt docs generate en target/docs (la página web de dbt: recorrido.py docs)
+ 17. Avisos             gobierno/avisos.py (borradores de mail en comunicaciones/: solo cuando pasa algo)
+ 18. Documentación      dbt docs generate en target/docs (la página web de dbt: recorrido.py docs)
 
 El DBA imaginario (dba/dba_imaginario.py) no es un paso: corrige en el sistema de
 origen cuando quiere, y la corrida siguiente lo toma en "Extraer del origen".
@@ -77,6 +78,7 @@ PASOS = [
     ("Publicar oro", [PY, "gobierno/publicar_oro.py"], "frena"),
     ("Revisión de seguridad", [PY, "gobierno/revisar_seguridad.py"], "frena"),
     ("Base de conocimiento", [PY, "gobierno/base_conocimiento.py"], "sigue"),
+    ("Avisos", [PY, "gobierno/avisos.py"], "sigue"),
     # En su propia carpeta (target/docs): si no, pisa target/run_results.json y
     # estado.py pierde el resultado de dbt test.
     ("Documentación de dbt", [DBT, "docs", "generate", "--target-path", "target/docs"], "sigue"),
@@ -121,6 +123,9 @@ def main() -> int:
                 circuito.cerrar_corrida()
                 print(f"\nSe detuvo en el paso {i} ({nombre}). Arreglá eso y volvé a correr.\n")
                 print(circuito.diagnostico())
+                # Borrador de aviso al equipo de datos; si falla, se dice y se sigue.
+                if subprocess.call([PY, "gobierno/avisos.py", "--fallo"], cwd=BASE) != 0:
+                    print("(No pude armar el borrador de aviso del fallo.)")
                 return codigo
             fallo_que_sigue = nombre
 

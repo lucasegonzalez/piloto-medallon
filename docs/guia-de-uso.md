@@ -69,10 +69,11 @@ Lo que corre `pipeline.py` (y Airflow, con la misma lista), en orden. "Frena": s
 | 11 | Perfil de los datos | DuckDB | sigue | Mide cada columna de lo que llegó (nulos, distintos y, si no es personal, mínimo, máximo y promedio) y avisa si cambia mucho respecto de la corrida anterior. |
 | 12 | Excel de calidad | Python | frena | Arma la consulta 5 para cargar en Vigía y la lista de errores para el DBA (sin valores). |
 | 13 | Estructura para Vigía | Python + DuckDB | frena | Arma las consultas 1, 2 y 3: tablas, columnas, dependencias y relaciones. |
-| 14 | Publicar oro | DuckDB | frena | Deja oro, en la versión del rol tablero (sin datos personales), en CSV para el tablero (publicado/ y, si se define PUBLICAR_EN, la carpeta de Drive). Solo oro, nunca bronce ni plata. |
+| 14 | Publicar oro | DuckDB | frena | Si la métrica quedó certificada, deja oro, en la versión del rol tablero (sin datos personales), en CSV para el tablero (publicado/ y, si se define PUBLICAR_EN, la carpeta de Drive). Si no, no pisa lo publicado. Siempre escribe `_estado_publicacion.csv` (de cuándo es el dato y si está certificado). |
 | 15 | Revisión de seguridad | Python | frena | Revisa que lo publicado no tenga datos personales ni sensibles y que el repositorio no tenga credenciales ni archivos de secretos. |
 | 16 | Base de conocimiento | Python | sigue | Controla la ontología (entidades, relaciones y dominios contra los datos y las pruebas de dbt) y arma la base de conocimiento para personas y máquinas. |
-| 17 | Documentación de dbt | dbt | sigue | Genera la página web de dbt (linaje y pruebas) en target/docs. |
+| 17 | Avisos | Python | sigue | Arma borradores de mail en `comunicaciones/` solo si pasa algo que pide una acción: métrica sin certificar, salto grande o registros para revisar (por área, sin repetir). |
+| 18 | Documentación de dbt | dbt | sigue | Genera la página web de dbt (linaje y pruebas) en target/docs. |
 
 ## Dónde se ve cada cosa
 
@@ -91,7 +92,9 @@ Lo que corre `pipeline.py` (y Airflow, con la misma lista), en orden. "Frena": s
 | Las claves y relaciones entre tablas | Vigía → **Relaciones** (después de cargar `consulta3_relaciones.xlsx`) |
 | La definición de la métrica | Vigía → **Glosario** → "Deuda vencida por alumno" (y `dbt docs`) |
 | Lo que corrigió el DBA y lo que quedó pendiente de otras áreas | Vigía → Control → Circuito → parada **Lista al DBA**; o `estado.py` |
-| Oro para el tablero (Looker Studio) | `publicado/*.csv` (y la carpeta de `PUBLICAR_EN`, por ejemplo Google Drive) |
+| Oro para el tablero (Looker Studio) | `publicado/*.csv` (y la carpeta de `PUBLICAR_EN`, por ejemplo Google Drive); cómo armarlo en `docs/tablero-looker.md` |
+| Si lo publicado está certificado y de cuándo es | `publicado/_estado_publicacion.csv` (y arriba del tablero) |
+| Los avisos para mandar | `comunicaciones/<fecha-hora>/LEEME.md` y un `.eml` por aviso (doble clic → borrador); destinatarios en `gobierno/destinatarios.yml` |
 | El caminito con qué falló, cuándo y qué expectativa no se cumple | Vigía → **Control → Circuito** (con `FARO_CIRCUITO` apuntando a `lakehouse/_estado`). Sin Vigía: `lakehouse/_estado/circuito.json` o la skill `como-venimos` |
 | Hasta dónde se trajeron los pagos (marca de agua) y si el origen sigue mandando datos | `estado.py` (líneas "Ingesta incremental" y "Frescura del origen"); Vigía → Circuito → expectativas de frescura |
 | El log de cada corrida (qué paso, cuándo, cuánto tardó, cómo terminó) | `lakehouse/_estado/logs/<corrida>.jsonl` (ver `docs/estandares.md`, "Logging") |
@@ -123,6 +126,16 @@ c.sql('select legajo, apellido, email, dq_errors from cuarentena.cuarentena_alum
 ```
 
 ## Qué hago cuando…
+
+**…el tablero muestra un dato viejo o "no certificada".**
+La última corrida no certificó la métrica y por eso no se publicó nada nuevo. El motivo
+está en `publicado/_estado_publicacion.csv` y en `estado.py` ("Oro: métrica"). Arreglá
+eso (glosario en Vigía o la prueba de oro que falla) y corré `pipeline.py`.
+
+**…me llegaron borradores en `comunicaciones/`.**
+Abrí `LEEME.md`, revisá cada `.eml` y mandalo (o no). Si no hay carpeta nueva, no pasó
+nada que pida una acción. Para que vuelva a armar un aviso ya armado, borrá
+`lakehouse/_estado/avisos_enviados.json`.
 
 **…arranco el día o vuelvo después de un tiempo.**
 `estado.py`. Te dice qué quedó sin terminar.
