@@ -29,8 +29,7 @@ eso pasa a una versión nueva.
 - Estándar de documentación (`docs/README.md`), registro de decisiones
   (`docs/decisiones/`), este registro de cambios y `gobierno/revisar_docs.py`.
 
-- Pruebas unitarias (`pruebas/`, pytest), integración continua en GitHub Actions y
-  `Dockerfile` (decisión 0010).
+- Pruebas unitarias (`pruebas/`, pytest) y regla contra errores silenciosos (decisión 0010).
 - Estimación de costos en AWS (`gobierno/estimar_costo.py`, `gobierno/costos.yml`).
 - `docs/pendientes.md`: todo lo que falta, en un solo lugar.
 

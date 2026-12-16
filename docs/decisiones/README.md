@@ -13,4 +13,4 @@ Un archivo por decisión importante (formato MADR, en castellano). Para una nuev
 | 0007 | [Enmascarado por rol con copias de oro, no con enmascarado del motor](0007-enmascarado-por-rol-con-copias.md) | aceptada | 2026-12-16 |
 | 0008 | [El DBA imaginario solo existe en el piloto](0008-dba-imaginario-solo-en-el-piloto.md) | aceptada | 2026-12-16 |
 | 0009 | [Ontología liviana y base de conocimiento para personas y máquinas](0009-ontologia-y-base-de-conocimiento.md) | aceptada | 2026-12-16 |
-| 0010 | [Pruebas unitarias, integración continua y Docker; sin errores silenciosos](0010-pruebas-integracion-continua-y-docker.md) | aceptada | 2026-12-16 |
+| 0010 | [Pruebas locales y sin errores silenciosos; Docker e integración continua, para más adelante](0010-pruebas-locales-sin-docker-ni-ci-por-ahora.md) | aceptada | 2026-12-16 |

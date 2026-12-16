@@ -105,7 +105,7 @@ Lo que corre `pipeline.py` (y Airflow, con la misma lista), en orden. "Frena": s
 | Qué falta según los marcos de la industria | `docs/evaluacion-contra-marcos.md` |
 | Todo lo pendiente, en un solo lugar | `docs/pendientes.md` |
 | Cuánto costaría en AWS | `.venv/bin/python gobierno/estimar_costo.py` (precios en `gobierno/costos.yml`) |
-| Si cada rama pasó las pruebas | GitHub → pestaña Actions; a mano: `.venv/bin/python -m pytest pruebas -q` |
+| Si el código pasa las pruebas | `.venv/bin/python -m pytest pruebas -q` |
 | Si lo publicado es seguro | `estado.py` (línea "Seguridad"); Vigía → Circuito → controles de "Revisión de seguridad" |
 | Cada paso de una corrida en verde o rojo, con su registro | Airflow: `airflow_local.py levantar` → http://localhost:8080 → `piloto_medallon` → **Grid** (y `estado.py` dice cómo terminó la última) |
 

@@ -63,7 +63,8 @@ La base de conocimiento nunca lleva valores de filas.
 Cada pieza nueva con lógica suma su prueba en `pruebas/` (pytest, sin Java ni datos).
 Ningún `except` se traga un error (`pruebas/test_sin_errores_silenciosos.py`). Las
 versiones van en `requirements.txt`; lo que se necesite para desarrollar, en
-`requirements-dev.txt`. GitHub Actions corre todo en cada rama.
+`requirements-dev.txt`. Docker e integración continua quedan para más adelante
+(decisión 0010): no sumarlos sin que Lucas lo pida.
 
 ## Estándares
 

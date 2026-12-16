@@ -82,7 +82,7 @@ Estado: ✅ cubierto · 🟨 en parte · ⬜ falta.
 | Señales doradas: latencia, tráfico, errores, saturación | 🟨 | Duración por paso y filas (log por corrida); fallas y cuarentena | Saturación (memoria y disco) |
 | Alertar por síntomas, con poco ruido | ⬜ | Hay que mirar el Circuito | Alerta (mail o Teams) cuando la métrica no queda certificada o los datos del tablero no están frescos |
 | Manual de operación | ✅ | Guía de uso, `como-resolver-problemas.md`, `QUE_ES` | — |
-| Integración continua e infraestructura como código | 🟨 | GitHub Actions: pruebas, documentación, seguridad, `dbt parse` e imagen de Docker | Spark de punta a punta en CI; Terraform en la etapa de AWS |
+| Integración continua e infraestructura como código | 🟨 | Pruebas unitarias locales y revisiones automáticas (documentación, seguridad) | Integración continua y Docker cuando haya un segundo ambiente (decisión 0010); Terraform en la etapa de AWS |
 
 ### Costo y eficiencia
 

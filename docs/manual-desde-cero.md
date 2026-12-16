@@ -152,9 +152,8 @@ Circuito de Vigía.
 | Simular pagos nuevos | `.venv/bin/python origen_sql/simular_dia.py --pagos 25` | Ingesta incremental |
 | Airflow (entorno aparte) | `python3.12 -m venv .venv-airflow && .venv-airflow/bin/pip install "apache-airflow==2.10.5" --constraint https://raw.githubusercontent.com/apache/airflow/constraints-2.10.5/constraints-3.12.txt` | Después: `.venv/bin/python airflow_local.py correr` (sin pantalla) |
 | Revisar la documentación | `.venv/bin/python gobierno/revisar_docs.py` | Antes de pedir que se una una rama |
-| Pruebas unitarias | `.venv/bin/python -m pip install -r requirements-dev.txt` y `.venv/bin/python -m pytest pruebas -q` | 35 pruebas; también las corre GitHub en cada rama |
+| Pruebas unitarias | `.venv/bin/python -m pip install -r requirements-dev.txt` y `.venv/bin/python -m pytest pruebas -q` | 35 pruebas, en segundos |
 | Estimar el costo en AWS | `.venv/bin/python gobierno/estimar_costo.py --corridas-por-dia 1 --escala 10` | Revisá antes los precios de `gobierno/costos.yml` |
-| Correr en Docker | `docker build -t piloto-medallon .` y ver el encabezado del `Dockerfile` | Opcional en la Mac de 8 GB: pesa |
 
 ## Para un proyecto nuevo
 

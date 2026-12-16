@@ -40,7 +40,7 @@ Estado de cada fila: ⬜ pendiente · 🟨 en curso · ✅ hecho.
 | ⬜ | Airflow manual, sin reintentos | Airflow con horario (por ejemplo, de noche) | Reintentos en los pasos que dependen de la red (extraer, publicar); no en los de cálculo |
 | ⬜ | El Circuito hay que ir a mirarlo | Alertas | Mail o Teams cuando falla un paso o una compuerta; el Circuito sigue siendo la pantalla para entender |
 | ⬜ | Un solo ambiente | Desarrollo, prueba y producción | Cada uno con sus datos y sus permisos; nada llega a producción sin rama, pruebas y aprobación |
-| 🟨 | Pruebas corridas por la IA de la Mac; GitHub Actions con pruebas unitarias, documentación, seguridad y Docker | Integración continua | Que cada rama corra sola el verificador, el guardián, `revisar_docs.py` y `dbt build` sobre datos de prueba |
+| ⬜ | Pruebas unitarias locales; la IA de la Mac prueba de punta a punta | Integración continua y Docker | Que cada rama corra sola el verificador, el guardián, `revisar_docs.py` y `dbt build` sobre datos de prueba |
 | ⬜ | Delta en disco local, sin copias | Almacenamiento en la nube | Cifrado en reposo, copias de seguridad, política de retención del historial de Delta (`VACUUM`) |
 | ⬜ | DuckDB en un archivo | Un motor con usuarios concurrentes | Decidir dónde vive oro (SQL Server, un almacén en la nube o Delta con un motor SQL) según quién lo consulta |
 

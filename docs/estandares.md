@@ -46,8 +46,7 @@ sus reglas de Vigía. Un estándar de plataforma cambia para todos, o no cambia.
 | Seguridad | Nada personal en lo que se comparte | `publicar_oro.py` publica solo el rol `tablero` | Paso "Revisión de seguridad" | idem |
 | Código | Pruebas unitarias de las piezas críticas | `pruebas/` (pytest) | `python -m pytest pruebas` | [pytest](https://docs.pytest.org/) |
 | Código | Ningún error se esconde | Sin `except:` solo, sin `except Exception` sin justificar, sin `pass` en un `except` | `pruebas/test_sin_errores_silenciosos.py` | Práctica de este piloto |
-| Código | Cada cambio se prueba en una máquina limpia | GitHub Actions (`.github/workflows/pruebas.yml`) | Pestaña Actions de GitHub | [GitHub Actions](https://docs.github.com/actions) |
-| Código | Corre igual en cualquier máquina | `Dockerfile`; versiones fijas en `requirements.txt` | La integración continua construye la imagen | [Docker](https://docs.docker.com/) |
+| Código | Corre igual en otra máquina | Versiones fijas en `requirements.txt`; `docs/manual-desde-cero.md` | Armar el entorno de cero con el manual | Práctica de este piloto (Docker e integración continua: decisión 0010) |
 | Costo | Estimar antes de desplegar | `gobierno/estimar_costo.py` con precios de `costos.yml` (con fecha y fuente) | Revisar los precios antes de pasar un número | [AWS, precios de EC2](https://aws.amazon.com/ec2/pricing/on-demand/) |
 | Seguridad | Sin credenciales en el repositorio; sin datos personales reales | `.gitignore` (también `.env`, `*.pem`, `*.key`), datos inventados, agente `guardian` | Paso "Revisión de seguridad"; `guardian` sin hallazgos | Práctica de este piloto |
 | Seguridad | Secretos fuera del código | Clave de seudónimos en `~/.config/piloto-medallon/` (permisos 600) o `CLAVE_SEUDONIMO` | Control `clave_de_seudonimos_protegida` | Práctica de este piloto |
