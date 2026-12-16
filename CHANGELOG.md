@@ -18,6 +18,8 @@ eso pasa a una versión nueva.
 - Decisión 0011: tablero para mirar, mail para avisar, kanban para hacer.
 - Estándares de publicación y de comunicación en `docs/estandares.md`.
 - `tablero/appsscript.json`: permisos mínimos del script de Google (solo leer Drive).
+- El script de la hoja usa el archivo más reciente si uno está repetido, compara el estado con
+  la métrica y suma cada importación a la pestaña `_historial_importaciones`.
 
 ### Cambiado
 - Solo se publica lo certificado: si la métrica no queda certificada, lo publicado no se

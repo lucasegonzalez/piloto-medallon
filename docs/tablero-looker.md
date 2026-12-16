@@ -50,7 +50,10 @@ lleguen solos, dos caminos:
    carpeta `publicado` en `CARPETA_ID`, guardar y ejecutar `actualizar`.
 3. Opcional: ejecutar `instalarActualizacionDiaria` (todos los días a las 8).
 
-Queda una pestaña por CSV. Los números y las fechas se guardan como tales.
+Queda una pestaña por CSV. Los números y las fechas se guardan como tales. La pestaña
+`_historial_importaciones` suma una fila por importación: cuándo entró, de qué publicación,
+si estaba certificada y si el estado y los datos coinciden. Si en Drive se subió un archivo
+dos veces ("conservar ambos"), se usa el más reciente y queda el aviso en esa fila.
 
 **Permisos mínimos.** Sin manifiesto, Google le pide al script leer *y modificar* todo tu
 Drive. `tablero/appsscript.json` lo limita a lo que usa: leer Drive, escribir solo en

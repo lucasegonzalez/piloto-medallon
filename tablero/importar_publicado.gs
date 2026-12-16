@@ -16,6 +16,9 @@
  * Los números se guardan como números (aunque la hoja esté en castellano, que usa coma
  * decimal) y las fechas como fechas, así Looker los entiende sin configurar nada.
  * No borra pestañas: si un CSV deja de publicarse, su pestaña queda como estaba.
+ * Si un archivo está repetido en la carpeta, usa el más reciente y lo avisa. Cada importación
+ * suma una fila a la pestaña _historial_importaciones (cuándo entró, de qué publicación, si el
+ * estado y los datos coinciden).
  */
 const CARPETA_ID = 'PEGAR_ACA_EL_ID_DE_LA_CARPETA_publicado';
 
@@ -26,27 +29,71 @@ function onOpen() {
 function actualizar() {
   const carpeta = DriveApp.getFolderById(CARPETA_ID);
   const libro = SpreadsheetApp.getActive();
-  const hechos = [];
+  const avisos = [];
+
+  // Si se subió dos veces un archivo con el mismo nombre ("conservar ambos"), vale el más reciente.
+  const porNombre = {};
   const archivos = carpeta.getFiles();
   while (archivos.hasNext()) {
     const archivo = archivos.next();
     const nombre = archivo.getName();
     if (!/\.csv$/i.test(nombre)) continue;
-    const filas = Utilities.parseCsv(archivo.getBlob().getDataAsString('UTF-8'));
-    if (!filas.length) continue;
+    const previo = porNombre[nombre];
+    if (previo) avisos.push(`${nombre} está repetido: se usó el más reciente`);
+    if (!previo || archivo.getLastUpdated() > previo.getLastUpdated()) porNombre[nombre] = archivo;
+  }
+
+  const hechos = [];
+  const leidos = {};
+  Object.keys(porNombre).sort().forEach((nombre) => {
+    const filas = Utilities.parseCsv(porNombre[nombre].getBlob().getDataAsString('UTF-8'));
+    if (!filas.length) return;
     const ancho = filas[0].length;
     const valores = filas.map((fila, i) => {
       const completa = fila.concat(Array(Math.max(0, ancho - fila.length)).fill('')).slice(0, ancho);
       return i === 0 ? completa : completa.map(convertir);
     });
     const pestaña = nombre.replace(/\.csv$/i, '');
+    leidos[pestaña] = filas;
     const hoja = libro.getSheetByName(pestaña) || libro.insertSheet(pestaña);
     hoja.clearContents();
     hoja.getRange(1, 1, valores.length, ancho).setValues(valores);
     hechos.push(`${pestaña}: ${valores.length - 1} filas`);
+  });
+
+  // ¿El estado y los datos son de la misma publicación? Se compara el número y la fecha de corte.
+  const estado = fila1(leidos['_estado_publicacion']);
+  const metrica = fila1(leidos['oro_metrica_deuda_vencida']);
+  let coinciden = 'sin datos';
+  if (estado && metrica) {
+    const igual = Number(estado.deuda_vencida_total) === Number(metrica.deuda_vencida_total) &&
+                  estado.fecha_corte === metrica.fecha_corte;
+    coinciden = igual ? 'si' : 'no';
+    if (!igual) avisos.push('el estado y la métrica no coinciden: pueden ser de publicaciones distintas');
   }
-  console.log('Actualizado: ' + hechos.join(' · '));
-  try { SpreadsheetApp.getActive().toast(hechos.join('\n'), 'Piloto: actualizado', 8); } catch (e) { console.log(e); }
+
+  // Historial: una fila por importación, para ver cuándo entró cada dato.
+  const historial = libro.getSheetByName('_historial_importaciones') || libro.insertSheet('_historial_importaciones');
+  if (historial.getLastRow() === 0) {
+    historial.appendRow(['importado_en', 'publicado_en', 'dato_certificado_al', 'certificada', 'fecha_corte',
+                         'deuda_vencida_total', 'estado_y_datos_coinciden', 'archivos', 'avisos']);
+  }
+  historial.appendRow([new Date(), convertir((estado || {}).publicado_en || ''), convertir((estado || {}).dato_certificado_al || ''),
+                       (estado || {}).certificada || '', convertir((estado || {}).fecha_corte || ''),
+                       convertir((estado || {}).deuda_vencida_total || ''), coinciden,
+                       Object.keys(porNombre).length, avisos.join(' · ')]);
+
+  console.log('Actualizado: ' + hechos.join(' · ') + (avisos.length ? ' | AVISOS: ' + avisos.join(' · ') : ''));
+  try {
+    SpreadsheetApp.getActive().toast((avisos.length ? '⚠ ' + avisos.join('\n') + '\n' : '') + hechos.join('\n'),
+                                     'Piloto: actualizado', 10);
+  } catch (e) { console.log(e); }
+}
+
+// Primera fila de datos de un CSV como objeto {columna: valor}.
+function fila1(filas) {
+  if (!filas || filas.length < 2) return null;
+  return Object.fromEntries(filas[0].map((c, i) => [c, filas[1][i]]));
 }
 
 // "301368097.36" → número; "2025-12-31" → fecha; "2026-12-16 10:50:26-03" → fecha y hora.
