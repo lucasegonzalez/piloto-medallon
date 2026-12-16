@@ -18,6 +18,7 @@ Para el día a día (qué corro, dónde miro): [`../guia-de-uso.md`](../guia-de-
 | [etapa-08-airflow-a-mano.md](etapa-08-airflow-a-mano.md) | Etapa 8: Airflow corre el circuito a mano, una tarea por paso, y cuánta memoria usa |
 | [etapa-09-dba-imaginario.md](etapa-09-dba-imaginario.md) | Etapa 9: sistema de origen, el DBA imaginario corrige en la fuente y oro se publica para el tablero |
 | [etapa-10-buenas-practicas.md](etapa-10-buenas-practicas.md) | Etapa 10: estándares de plataforma, ingesta incremental con marca de agua y solape, frescura de dbt y log por corrida |
+| [etapa-11-seguridad-y-validaciones.md](etapa-11-seguridad-y-validaciones.md) | Etapa 11: clasificación desde Vigía, enmascarado por rol, revisión de seguridad, contrato con el origen y control de volumen |
 | [herramienta-circuito.md](herramienta-circuito.md) | Registro del circuito, la página Circuito de Vigía (avisos y "Copiar para mi IA") y los agentes del ecosistema |
 | [herramienta-recorrido-visual.md](herramienta-recorrido-visual.md) | Ver el piloto en pantalla: documentación de dbt, tablas en DuckDB UI, versiones de Delta, Vigía |
 | [herramienta-spark-ui.md](herramienta-spark-ui.md) | Interfaz web de Spark: jobs, etapas, tareas y planes |

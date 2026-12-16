@@ -7,17 +7,19 @@
 Pasos:
   1. Reglas de Vigía    gobierno/leer_reglas.py   (solo lee la carpeta de Vigía)
   2. Glosario de Vigía  gobierno/leer_glosario.py (solo lee la carpeta de Vigía)
-  3. Extraer del origen origen_sql/extraer.py (saca los CSV del sistema de origen, si existe)
-  4. Bronce             spark/bronce.py
-  5. Plata              spark/plata.py
-  6. Validación         spark/validar_plata.py
-  7. dbt: frescura      dbt source freshness (avisa si el origen dejó de mandar datos)
-  8. dbt: medir y oro   dbt run   (calidad y las métricas de oro)
-  9. dbt: probar        dbt test
- 10. Excel de calidad   gobierno/exportar_calidad.py
- 11. Estructura         gobierno/exportar_estructura.py (consultas 1, 2 y 3 para Vigía)
- 12. Publicar oro       gobierno/publicar_oro.py (oro en CSV para el tablero: publicado/ y PUBLICAR_EN)
- 13. Documentación      dbt docs generate en target/docs (la página web de dbt: recorrido.py docs)
+  3. Clasificación      gobierno/leer_clasificacion.py (qué es personal o sensible, y qué ve cada rol)
+  4. Extraer del origen origen_sql/extraer.py (saca los CSV del sistema de origen, si existe)
+  5. Bronce             spark/bronce.py (con contrato de columnas y control de volumen)
+  6. Plata              spark/plata.py
+  7. Validación         spark/validar_plata.py
+  8. dbt: frescura      dbt source freshness (avisa si el origen dejó de mandar datos)
+  9. dbt: medir y oro   dbt run   (calidad, oro y una copia de oro por rol en acceso_<rol>)
+ 10. dbt: probar        dbt test
+ 11. Excel de calidad   gobierno/exportar_calidad.py
+ 12. Estructura         gobierno/exportar_estructura.py (consultas 1, 2 y 3 para Vigía)
+ 13. Publicar oro       gobierno/publicar_oro.py (oro del rol "tablero", en CSV: publicado/ y PUBLICAR_EN)
+ 14. Seguridad          gobierno/revisar_seguridad.py (nada personal publicado, sin credenciales en el repo)
+ 15. Documentación      dbt docs generate en target/docs (la página web de dbt: recorrido.py docs)
 
 El DBA imaginario (dba/dba_imaginario.py) no es un paso: corrige en el sistema de
 origen cuando quiere, y la corrida siguiente lo toma en "Extraer del origen".
@@ -44,6 +46,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "gobierno"))
 import circuito  # noqa: E402  registro para Vigía (página Circuito); sin valores de filas
+import secreto  # noqa: E402  clave de los seudónimos (fuera del repo)
+
+secreto.asegurar()
 
 BASE = Path(__file__).resolve().parent
 PY = str(BASE / ".venv" / "bin" / "python")
@@ -55,6 +60,7 @@ VIGIA_PRIVADO = Path(os.environ.get("VIGIA_PRIVADO",
 PASOS = [
     ("Reglas de Vigía", [PY, "gobierno/leer_reglas.py"], "frena"),
     ("Glosario de Vigía", [PY, "gobierno/leer_glosario.py"], "frena"),
+    ("Clasificación de Vigía", [PY, "gobierno/leer_clasificacion.py"], "frena"),
     ("Extraer del origen", [PY, "origen_sql/extraer.py"], "frena"),
     ("Bronce", [PY, "spark/bronce.py"], "frena"),
     ("Plata", [PY, "spark/plata.py"], "frena"),
@@ -66,6 +72,7 @@ PASOS = [
     ("Excel de calidad", [PY, "gobierno/exportar_calidad.py"], "frena"),
     ("Estructura para Vigía", [PY, "gobierno/exportar_estructura.py"], "frena"),
     ("Publicar oro", [PY, "gobierno/publicar_oro.py"], "frena"),
+    ("Revisión de seguridad", [PY, "gobierno/revisar_seguridad.py"], "frena"),
     # En su propia carpeta (target/docs): si no, pisa target/run_results.json y
     # estado.py pierde el resultado de dbt test.
     ("Documentación de dbt", [DBT, "docs", "generate", "--target-path", "target/docs"], "sigue"),

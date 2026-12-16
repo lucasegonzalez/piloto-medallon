@@ -92,6 +92,41 @@ def sha256_of(path: Path) -> str:
     return h.hexdigest()
 
 
+CONTRATO = BASE / "gobierno" / "contrato_origen.yml"
+
+
+def leer_contrato() -> dict:
+    import yaml
+    return yaml.safe_load(CONTRATO.read_text(encoding="utf-8"))
+
+
+def revisar_contrato(fname: str, contrato: dict) -> str | None:
+    """None si el encabezado coincide con el contrato; si no, qué está mal (en criollo)."""
+    import csv
+    import fnmatch
+    regla = next((a for a in contrato["archivos"] if fnmatch.fnmatch(fname, a["patron"])), None)
+    if regla is None:
+        return "no está en el contrato (gobierno/contrato_origen.yml)"
+    with open(ORIGEN / fname, encoding="utf-8", newline="") as fh:
+        encabezado = [c.strip() for c in next(csv.reader(fh), [])]
+    esperado = list(regla["columnas"])
+    if encabezado == esperado:
+        return None
+    faltan = [c for c in esperado if c not in encabezado]
+    sobran = [c for c in encabezado if c not in esperado]
+    partes = ([f"faltan {', '.join(faltan)}"] if faltan else []) + \
+             ([f"sobran {', '.join(sobran)}"] if sobran else [])
+    return "; ".join(partes) or "las columnas vienen en otro orden"
+
+
+def filas_carga_anterior(spark: SparkSession, fname: str) -> int | None:
+    if not DeltaTable.isDeltaTable(spark, str(MANIFIESTO)):
+        return None
+    r = (spark.read.format("delta").load(str(MANIFIESTO)).where(F.col("archivo") == fname)
+         .orderBy(F.col("fecha_carga").desc()).select("filas").first())
+    return r["filas"] if r else None
+
+
 def tabla_destino(fname: str) -> str:
     stem = Path(fname).stem
     return "bronce_pagos" if stem.startswith("pagos") else f"bronce_{stem}"
@@ -129,7 +164,8 @@ def filas_ya_en_tabla(spark: SparkSession, destino: str, sha: str):
     return r["n"], r["batch"], r["fecha"]
 
 
-def cargar(spark: SparkSession, fname: str, sha: str, ya_cargados: set[str]) -> bool:
+def cargar(spark: SparkSession, fname: str, sha: str, ya_cargados: set[str],
+           contrato: dict, controles: list) -> bool:
     """Carga un archivo si su sha256 no fue cargado. Devuelve True si cargó."""
     path = ORIGEN / fname
     destino = tabla_destino(fname)
@@ -137,11 +173,34 @@ def cargar(spark: SparkSession, fname: str, sha: str, ya_cargados: set[str]) -> 
         print(f"SALTEADO  {fname:<22} (sha256 ya cargado) -> {destino}")
         return False
 
+    problema = revisar_contrato(fname, contrato)
+    controles.append({"nombre": f"contrato_{fname}", "sobre": f"origen.{fname}",
+                      "que_revisa": "Que el archivo traiga las columnas del contrato con el origen",
+                      "estado": "fail" if problema else "pass", "severidad": "error",
+                      "mensaje": problema or "columnas como en el contrato"})
+    if problema:
+        print(f"RECHAZADO {fname:<22} no cumple el contrato: {problema}. No se carga.")
+        return False
+
     df = (spark.read
           .option("header", "true")
           .option("inferSchema", "false")   # todas las columnas como string
           .csv(str(path)))
     filas = df.count()
+
+    if not fname.startswith("pagos_inc_"):
+        anterior = filas_carga_anterior(spark, fname)
+        lim = contrato.get("volumen") or {}
+        if anterior:
+            razon = filas / anterior
+            fuera = razon < lim.get("min", 0.5) or razon > lim.get("max", 2.0)
+            controles.append({"nombre": f"volumen_{fname}", "sobre": f"origen.{fname}",
+                              "que_revisa": "Que el archivo llegue con un volumen parecido al de la carga anterior",
+                              "estado": "warn" if fuera else "pass", "severidad": "warn", "filas": filas,
+                              "mensaje": f"{filas} filas; la carga anterior tenía {anterior} ({razon:.0%})"})
+            if fuera:
+                print(f"ATENCIÓN  {fname}: llegó con {filas} filas y la carga anterior tenía {anterior} "
+                      f"({razon:.0%}). Se carga igual: revisá si el origen mandó todo.")
 
     # Carga cortada: las filas ya están en la tabla pero falta el manifiesto.
     # Delta escribe cada append de forma atómica (todo o nada), así que si hay
@@ -192,8 +251,11 @@ def main() -> None:
             print("No hay CSV en origen/. Generá los datos primero (generar_datos.py).")
             return
 
-        cargados = sum(cargar(spark, fname, sha256_of(ORIGEN / fname), ya_cargados)
+        contrato = leer_contrato()
+        controles: list[dict] = []
+        cargados = sum(cargar(spark, fname, sha256_of(ORIGEN / fname), ya_cargados, contrato, controles)
                        for fname in presentes)
+        rechazados = [c for c in controles if c["estado"] == "fail"]
 
         print("\n--- conteos capa bronce ---")
         filas = {}
@@ -202,7 +264,12 @@ def main() -> None:
             if DeltaTable.isDeltaTable(spark, str(p)):
                 filas[t] = spark.read.format('delta').load(str(p)).count()
                 print(f"  {t:<18} {filas[t]:>7} filas")
-        entorno.anotar_paso("bronce", archivos=len(presentes), cargados=cargados, filas=filas)
+        entorno.anotar_paso("bronce", archivos=len(presentes), cargados=cargados, filas=filas,
+                            rechazados=len(rechazados), controles=controles)
+        if rechazados:
+            raise SystemExit(f"{len(rechazados)} archivo(s) no cumplen el contrato con el origen: "
+                             + ", ".join(c["sobre"].removeprefix("origen.") for c in rechazados)
+                             + ". Ver gobierno/contrato_origen.yml.")
     finally:
         espera = int(os.environ.get("SPARK_UI_ESPERA", "0"))
         if espera:

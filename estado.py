@@ -386,6 +386,22 @@ def ingesta_y_frescura() -> str | None:
     return "\n".join(lineas) or None
 
 
+def seguridad() -> str | None:
+    """Clasificación leída de Vigía y resultado de la última revisión de seguridad."""
+    lineas = []
+    c = leer_json(ESTADO / "leer_clasificacion.json")
+    if c:
+        lineas.append(f"Clasificación de Vigía: {c.get('clasificadas_en_vigia', 0)} columnas clasificadas"
+                      + (f"; {c['sin_clasificar']} sin clasificar (se tratan por el nombre: clasificalas en Vigía)."
+                         if c.get("sin_clasificar") else "."))
+    r = leer_json(ESTADO / "revisar_seguridad.json")
+    if r:
+        lineas.append(f"Seguridad: se publica el rol {r.get('rol_publicado')}; "
+                      + ("sin hallazgos" if not r.get("fallas") else f"{r['fallas']} control(es) FALLARON")
+                      + (f", {r['avisos']} aviso(s)" if r.get("avisos") else "") + " (gobierno/revisar_seguridad.py).")
+    return "\n".join(lineas) or None
+
+
 def hallazgos_en_vigia() -> str:
     try:
         with urllib.request.urlopen(f"{VIGIA_URL}/api/mejoras", timeout=2) as r:
@@ -432,6 +448,9 @@ def main() -> int:
     ingesta = ingesta_y_frescura()
     if ingesta:
         print(ingesta)
+    seg = seguridad()
+    if seg:
+        print(seg)
 
     print()
     if p.proximo:

@@ -1,0 +1,43 @@
+# Política de acceso: qué ve cada rol según la clasificación de cada columna.
+#
+# La clasificación (público, interno, dato personal, dato sensible) la decide el área
+# en Vigía, columna por columna. Esta política dice qué hace cada rol con cada clase.
+# Es una regla de plataforma: se cambia con una rama, revisada por `guardian`
+# (ver docs/estandares.md, "Seguridad").
+#
+# Tratamientos:
+#   ver        la columna tal cual
+#   seudonimo  se reemplaza por algo que no identifica a la persona:
+#                identificadores (legajo, DNI, email) -> un código con clave secreta,
+#                  siempre el mismo para la misma persona (se puede cruzar, no se sabe quién es)
+#                nombres -> la inicial
+#                fechas  -> el año
+#              la columna cambia de nombre (legajo -> legajo_seudonimo) para que se note
+#   ocultar    la columna no aparece
+#
+# Por defecto cerrado: una clase o un rol que no esté acá se trata como "ocultar".
+
+roles:
+  tesoreria:
+    descripcion: Área dueña de la deuda. Necesita saber quién debe para gestionar el cobro.
+    publico: ver
+    interno: ver
+    personal: ver
+    sensible: ocultar
+
+  analistas:
+    descripcion: Equipo de datos y análisis. Cruza y estudia patrones sin saber quién es quién.
+    publico: ver
+    interno: ver
+    personal: seudonimo
+    sensible: ocultar
+
+  tablero:
+    descripcion: Lo que se publica para Looker Studio y Drive. Lo puede ver mucha gente.
+    publico: ver
+    interno: ver
+    personal: ocultar
+    sensible: ocultar
+
+# Qué rol se publica en publicado/ (y en PUBLICAR_EN) para el tablero.
+publicar: tablero

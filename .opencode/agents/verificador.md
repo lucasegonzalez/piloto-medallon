@@ -32,15 +32,19 @@ en el orden real, y decir si coincide con lo esperado. No arreglás nada y no un
 | Qué | Esperado |
 |---|---|
 | Validación de plata | `RESULTADO: todo coincide` |
-| dbt run | `PASS=15 WARN=0 ERROR=0` |
-| dbt test | `PASS=31 WARN=3 ERROR=0` (avisos: 1893, 321 y 20 filas) |
+| dbt run | `PASS=27 WARN=0 ERROR=0` (15 de antes + 12 copias por rol) |
+| dbt test | `PASS=33 WARN=3 ERROR=0` (avisos: 1893, 321 y 20 filas; 2 pruebas nuevas: acceso y salto de la métrica) |
 | Consulta 5 | 42 filas |
 | Lista para el DBA | 1183 errores |
 | Estructura | 16 objetos, 174 columnas, linaje 8; consulta 3: 7 claves + 3 relaciones |
 | Oro | `CERTIFICADA`, $ 301.368.097 en 1743 de 1860 alumnos (+ $ 25.383.467 fuera) |
 | Frescura del origen | `PASS` en bronce_facturas y bronce_pagos (2 de 2) |
+| Clasificación de Vigía | 12 modelos por rol en `models/acceso/`; publica: tablero |
+| Bronce | controles `contrato_<archivo>` en pass; ningún RECHAZADO |
+| Publicado | `oro_deuda_vencida_por_alumno.csv` sin `legajo`, `nombre` ni `apellido` |
+| Revisión de seguridad | `RESULTADO: sin hallazgos` (el aviso de columnas sin clasificar no frena) |
 | Validación de plata, control 5 | `nro_pago repetidos en plata_pagos: 0`; incrementales: 0 |
-| Registro del circuito | 13 pasos, ninguno en `fallo`; expectativas: 34 pruebas de dbt + 2 de frescura + 10 reglas de Vigía |
+| Registro del circuito | 15 pasos, ninguno en `fallo`; expectativas: 36 pruebas de dbt + 2 de frescura + 10 reglas de Vigía + controles |
 | Log de la corrida | existe `lakehouse/_estado/logs/<corrida>.jsonl` con `corrida_termina` al final |
 
 Si el DBA imaginario ya corrigió (existe `lakehouse/_estado/dba.json`), los números

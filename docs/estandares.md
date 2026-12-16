@@ -37,7 +37,14 @@ sus reglas de Vigía. Un estándar de plataforma cambia para todos, o no cambia.
 | Orquestación | Tareas atómicas e idempotentes | Un paso de `pipeline.py` = una tarea del DAG | Reintentar una tarea no cambia el resultado | [Astronomer](https://www.astronomer.io/docs/learn/dag-best-practices), [Airflow](https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html) |
 | Orquestación | Reintentos | **Sin reintentos automáticos**, a propósito (ver abajo) | `retries=0` en el DAG | idem |
 | Logging | Log estructurado con el id de la corrida | `lakehouse/_estado/logs/<corrida>.jsonl`: una línea JSON por evento | Ver "Logging" | [AWS, run_id como correlación](https://aws.amazon.com/blogs/big-data/improve-observability-across-amazon-mwaa-tasks), [Databricks, logging](https://www.databricks.com/blog/practitioners-ultimate-guide-scalable-logging) |
-| Seguridad | Sin credenciales en el repositorio; sin datos personales reales | `.gitignore`, datos inventados, agente `guardian` | `guardian` sin hallazgos | Práctica de este piloto |
+| Ingesta | Contrato con el origen: columnas acordadas | `gobierno/contrato_origen.yml`; bronce no carga un archivo que no cumple | Paso Bronce: control `contrato_<archivo>` | Práctica de este piloto |
+| Ingesta | Volumen esperable | Aviso si una foto completa llega con menos de la mitad o más del doble de filas | Paso Bronce: control `volumen_<archivo>` | Práctica de este piloto |
+| Oro | Saltos de la métrica | Aviso si la métrica certificada cambia más de un 30 % entre corridas | `tests/oro_salto_de_la_metrica.sql` | Práctica de este piloto |
+| Seguridad | Clasificar cada columna (público, interno, personal, sensible) | En Vigía; el pipeline la lee con `leer_clasificacion.py`. Sin clasificar → por el nombre, por defecto cerrado | Control `columnas_sin_clasificar` | Ley 25.326; [OpenMetadata, clasificación de PII](https://docs.open-metadata.org/v2.1.x/how-to-guides/data-governance/classification/auto-classification.md) |
+| Seguridad | Cada rol ve solo lo que le corresponde | `gobierno/politica_acceso.yml` + una copia de oro por rol (`acceso_<rol>`) | `tests/acceso_tablero_sin_datos_personales.sql` | [Microsoft, Dynamic Data Masking](https://learn.microsoft.com/en-us/sql/relational-databases/security/dynamic-data-masking) |
+| Seguridad | Nada personal en lo que se comparte | `publicar_oro.py` publica solo el rol `tablero` | Paso "Revisión de seguridad" | idem |
+| Seguridad | Sin credenciales en el repositorio; sin datos personales reales | `.gitignore` (también `.env`, `*.pem`, `*.key`), datos inventados, agente `guardian` | Paso "Revisión de seguridad"; `guardian` sin hallazgos | Práctica de este piloto |
+| Seguridad | Secretos fuera del código | Clave de seudónimos en `~/.config/piloto-medallon/` (permisos 600) o `CLAVE_SEUDONIMO` | Control `clave_de_seudonimos_protegida` | Práctica de este piloto |
 | Gobierno | Vigía nunca ve filas | Solo nombres, conteos, fechas y estados | `circuito.mjs` (lista blanca `limpiar`) | Práctica de este piloto |
 
 ## Ingesta incremental
@@ -94,6 +101,44 @@ en las últimas corridas:
 
 La salida completa de cada herramienta (Spark, dbt) sigue en la consola o en el log de
 la tarea de Airflow; el JSON es el índice para saber dónde mirar.
+
+## Seguridad: quién ve qué
+
+Tres piezas, cada una con su dueño:
+
+1. **Clasificación** (la decide el área, en Vigía): cada columna es pública, interna,
+   dato personal o dato sensible (Ley 25.326). `gobierno/leer_clasificacion.py` la lee en
+   solo lectura y la lleva a oro con el linaje por columna (`meta.origen` en
+   `models/oro/_oro.yml`). Lo que no está clasificado se decide por el nombre y queda
+   como aviso: por defecto, cerrado.
+2. **Política** (la decide el equipo de datos, con una rama): `gobierno/politica_acceso.yml`
+   dice qué hace cada rol con cada clase: `ver`, `seudonimo` u `ocultar`.
+3. **Aplicación** (dbt): `macros/acceso.sql` arma `acceso_<rol>.<tabla>` para cada tabla
+   de oro. Se le da acceso a cada rol a su esquema, nunca a `oro`.
+
+| Rol | Público e interno | Dato personal | Dato sensible |
+|---|---|---|---|
+| tesoreria (dueña) | ve | ve | oculto |
+| analistas | ve | seudónimo: código para identificadores, inicial para nombres, año para fechas | oculto |
+| tablero (lo publicado) | ve | oculto | oculto |
+
+El seudónimo es `sha256(clave + valor)`: el mismo legajo da siempre el mismo código, así
+que se puede cruzar, pero sin la clave no se puede volver atrás ni armar la tabla de
+equivalencias. La clave nunca va al repositorio (`gobierno/secreto.py`). Las tablas por
+rol se guardan como tablas y no como vistas, para que la base no guarde el SQL con la
+clave; el SQL compilado sí queda en `target/` (local y fuera del repositorio).
+
+En una base de datos real esto lo resuelve el motor: Dynamic Data Masking en SQL Server,
+masking policies en Snowflake, column masks en Databricks. Microsoft advierte que el
+enmascarado dinámico no cifra, no filtra filas y no reemplaza los permisos, y que no
+alcanza solo para proteger datos sensibles de quien puede consultar el almacén. Por eso
+acá van las dos cosas: copias por rol y la regla de que lo que se comparte no lleva
+nada personal ("Revisión de seguridad").
+
+Lo que falta, en orden: filtrar filas por rol (por ejemplo, que cada sede vea lo suyo),
+la clave en un gestor de secretos cuando esto vaya a la nube, mirar muestras de datos
+(no solo nombres) para sugerir la clasificación, y el evaluador oficial de dbt
+([dbt_project_evaluator](https://github.com/dbt-labs/dbt-project-evaluator)) como paso.
 
 ## Decisiones que se apartan de una recomendación
 

@@ -72,6 +72,9 @@ se pasan archivos.
 | Hasta dónde se trajeron los pagos (marca de agua) y si el origen sigue mandando datos | `estado.py` (líneas "Ingesta incremental" y "Frescura del origen"); Vigía → Circuito → expectativas de frescura |
 | El log de cada corrida (qué paso, cuándo, cuánto tardó, cómo terminó) | `lakehouse/_estado/logs/<corrida>.jsonl` (ver `docs/estandares.md`, "Logging") |
 | Qué práctica sigue cada etapa y de dónde sale | `docs/estandares.md` |
+| Qué columna es personal o sensible, y qué ve cada rol | Vigía (clasificación de cada columna); `gobierno/politica_acceso.yml`; `gobierno/clasificacion.json` |
+| Lo que ve cada rol | DuckDB: esquemas `acceso_tesoreria`, `acceso_analistas`, `acceso_tablero` |
+| Si lo publicado es seguro | `estado.py` (línea "Seguridad"); Vigía → Circuito → controles de "Revisión de seguridad" |
 | Cada paso de una corrida en verde o rojo, con su registro | Airflow: `airflow_local.py levantar` → http://localhost:8080 → `piloto_medallon` → **Grid** (y `estado.py` dice cómo terminó la última) |
 
 Para ver filas de la cuarentena (necesita haber corrido alguna vez
@@ -177,6 +180,17 @@ Un mismo pago entró dos veces por la ingesta incremental (por ejemplo, alguien 
 mano un `pagos_inc_*.csv`). Plata está bien (el repetido quedó en cuarentena), pero hay
 que sacar el archivo sobrante de `origen/` y empezar de cero (abajo). Ver
 `docs/estandares.md`, "Ingesta incremental".
+
+**…"Revisión de seguridad" falla.**
+No compartas `publicado/` ni la carpeta de Drive hasta arreglarlo. El mensaje dice qué
+control falló: una columna personal publicada (clasificala bien en Vigía o revisá
+`gobierno/politica_acceso.yml`), una credencial en el repositorio (sacala y cambiala: ya
+hay que darla por expuesta) o la clave de los seudónimos con otros permisos
+(`chmod 600 ~/.config/piloto-medallon/clave_seudonimo`).
+
+**…bronce rechaza un archivo por el contrato.**
+El origen mandó otras columnas. Si el cambio es correcto y acordado, actualizá
+`gobierno/contrato_origen.yml` con una rama; si no, avisale al DBA.
 
 **…quiero empezar de cero con los datos.**
 Borrar `lakehouse/` y `piloto_medallon.duckdb`, y correr `generar_datos.py`,

@@ -54,6 +54,9 @@ Preparar los entornos como dice el README (`.venv`, `.jdk`, `.venv-airflow`).
 | `gobierno/leer_reglas.py` y `leer_glosario.py` | Nada: leen la carpeta de Vigía que les digas |
 | `origen_sql/extraer.py` | Qué tablas son foto completa y cuáles incrementales (clave, columna de marca de agua, solape) |
 | `models/fuentes.yml` (`freshness`) | Cada cuánto tiene que llegar algo nuevo de cada fuente |
+| `gobierno/contrato_origen.yml` | Qué archivos y columnas manda el origen del cliente |
+| `gobierno/politica_acceso.yml` | Qué roles tiene el cliente y qué ve cada uno; qué rol se publica |
+| `meta.origen` en el `.yml` de oro | De qué columna de plata viene cada columna de oro (para el enmascarado) |
 
 Antes de adaptar, leé `docs/estandares.md`: lo que dice vale igual para el proyecto nuevo
 (ingesta idempotente, conservación, pruebas, frescura, log por corrida). Lo que cambia por

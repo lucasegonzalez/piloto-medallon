@@ -21,6 +21,10 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
 DBT = str(BASE / ".venv" / "bin" / "dbt")
+sys.path.insert(0, str(BASE / "gobierno"))
+import secreto  # noqa: E402  dbt docs compila los modelos por rol, que usan la clave
+
+secreto.asegurar()
 DB = BASE / "piloto_medallon.duckdb"
 LAKEHOUSE = BASE / "lakehouse"
 VIGIA = "http://localhost:4180"

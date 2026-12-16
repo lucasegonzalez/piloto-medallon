@@ -1,0 +1,24 @@
+# Contrato con el sistema de origen: qué archivos llegan y con qué columnas.
+#
+# Bronce lo revisa antes de cargar (spark/bronce.py). Si un archivo trae una columna de
+# menos, de más o con otro nombre, NO se carga y el paso falla diciendo cuál: es mejor
+# frenar en la puerta que romper en plata o en dbt sin saber por qué.
+# Si el cambio del origen es correcto (por ejemplo, una columna nueva acordada), se
+# agrega acá con una rama (ver docs/estandares.md).
+#
+# volumen: si un archivo de foto completa llega con menos de min o más de max veces las
+# filas de su carga anterior, avisa (no frena). Los incrementales no se miden así.
+
+archivos:
+  - patron: carreras.csv
+    columnas: [id, nombre, facultad, duracion_anios, cuota_mensual]
+  - patron: alumnos.csv
+    columnas: [legajo, dni, nombre, apellido, email, fecha_nacimiento, carrera, sede, fecha_ingreso]
+  - patron: facturas.csv
+    columnas: [nro_factura, legajo, periodo, fecha_emision, vencimiento, monto]
+  - patron: pagos*.csv
+    columnas: [nro_pago, nro_factura, fecha, monto, medio_pago]
+
+volumen:
+  min: 0.5
+  max: 2.0

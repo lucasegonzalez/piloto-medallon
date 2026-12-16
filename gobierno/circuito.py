@@ -83,6 +83,22 @@ QUE_ES = {
                      "Si son pagos repetidos (duplicado_exacto o clave_repetida que no se esperaban): entró dos veces "
                      "un mismo pago por la ingesta incremental; ver docs/estandares.md, «Ingesta incremental»."],
     },
+    "clasificacion_de_vigia": {
+        "herramienta": "Python", "zona": "vigia",
+        "que_hace": "Lee de Vigía qué columna es pública, interna, personal o sensible y arma una copia de oro por rol (qué ve cada uno).",
+        "constancia": "leer_clasificacion",
+        "si_falla": ["Leé el mensaje: suele ser gobierno/politica_acceso.yml mal escrito (un rol o un tratamiento que no existe).",
+                     "Las columnas sin clasificar no frenan: se tratan por el nombre. Clasificalas en Vigía (Catálogo → columna).",
+                     "Reintentá: .venv/bin/python gobierno/leer_clasificacion.py"],
+    },
+    "revision_de_seguridad": {
+        "herramienta": "Python", "zona": "tablero",
+        "que_hace": "Revisa que lo publicado no tenga datos personales ni sensibles y que el repositorio no tenga credenciales ni archivos de secretos.",
+        "constancia": "revisar_seguridad",
+        "si_falla": ["Mirá abajo qué control falló: si es lo publicado, no compartas publicado/ ni la carpeta de Drive hasta arreglarlo.",
+                     "Si es una credencial en el repositorio: sacala, cambiala (ya hay que darla por expuesta) y no la vuelvas a escribir en un archivo versionado.",
+                     "Reintentá: .venv/bin/python gobierno/revisar_seguridad.py"],
+    },
     "dbt_frescura_del_origen": {
         "herramienta": "dbt + DuckDB", "zona": "dbt",
         "que_hace": "Frescura: mira hace cuánto entró el último dato de cada fuente en bronce y avisa si el origen dejó de mandar.",
@@ -133,6 +149,8 @@ PRUEBAS_PROPIAS = {
     "oro_conservacion_deuda": "La deuda de oro más lo excluido es toda la deuda vencida",
     "oro_metrica_acordada": "La métrica coincide con la definición del glosario",
     "oro_columnas_del_glosario": "Oro tiene las columnas que pide el glosario",
+    "oro_salto_de_la_metrica": "La métrica certificada no salta más de un 30 % de una corrida a otra",
+    "acceso_tablero_sin_datos_personales": "Lo que se publica para el tablero no tiene columnas personales ni sensibles",
 }
 
 
@@ -280,6 +298,16 @@ def terminar_paso(paso_id: str, ok: bool, motivo: str | None = None) -> None:
     p["estado"] = "ok" if ok else "fallo"
     p["motivo"] = motivo
     p["detalle"] = _detalle(paso_id, p.get("inicio"))
+    # Controles propios de un paso (contrato, volumen, seguridad): van a expectativas.
+    controles = (p["detalle"] or {}).pop("controles", None)
+    if controles is not None:
+        datos["expectativas"] = [e for e in datos["expectativas"]
+                                 if not (e["tipo"] == "control" and e.get("paso") == paso_id)]
+        datos["expectativas"] += [{"columna": None, "filas": None, "severidad": "error", **c,
+                                   "tipo": "control", "paso": paso_id,
+                                   "cuando": c.get("cuando") or ahora()} for c in controles]
+        if ok and any(c.get("estado") == "warn" for c in controles):
+            p["estado"] = "aviso"
     if paso_id == "dbt_probar":
         datos["expectativas"] = [e for e in datos["expectativas"] if e["tipo"] != "prueba_dbt"]
         datos["expectativas"] += expectativas_dbt(p.get("inicio"))

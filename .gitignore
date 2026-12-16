@@ -49,3 +49,10 @@ dba/sql/
 
 # Oro publicado para el tablero (se regenera)
 publicado/
+
+# Secretos: nunca al repositorio (ver docs/estandares.md, "Seguridad").
+.env
+.env.*
+!.env.example
+*.pem
+*.key

@@ -9,8 +9,19 @@ models:
   - name: oro_deuda_vencida_por_alumno
     description: '{{ doc("deuda_vencida_por_alumno") }}'
     columns:
+      # meta.origen: de qué columna de plata viene (linaje por columna). Con eso el
+      # enmascarado por rol usa la clasificación que la columna tiene en Vigía.
       - name: legajo
+        meta: {origen: plata_alumnos.legajo}
         data_tests: [not_null, unique]
+      - name: nombre
+        meta: {origen: plata_alumnos.nombre}
+      - name: apellido
+        meta: {origen: plata_alumnos.apellido}
+      - name: carrera_nombre
+        meta: {origen: plata_alumnos.carrera_nombre}
+      - name: sede
+        meta: {origen: plata_alumnos.sede}
       - name: deuda_vencida
         description: Saldo vencido impago del alumno a la fecha de corte.
         data_tests:

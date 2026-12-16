@@ -48,6 +48,14 @@ incremental, conservación, pruebas, frescura, logging, seguridad), cada una con
 comprueba y su fuente. Un cambio que se aparte de un estándar lo dice en ese archivo; las
 reglas de negocio no van ahí: viven en Vigía.
 
+## Seguridad y acceso
+
+La clasificación de cada columna viene de Vigía: `gobierno/clasificacion.json`,
+`macros/generado_clasificacion_vigia.sql` y `models/acceso/generado_*.sql` se generan con
+`gobierno/leer_clasificacion.py` y no se editan a mano. Qué ve cada rol está en
+`gobierno/politica_acceso.yml`. Lo publicado sale solo del rol `tablero`. La clave de los
+seudónimos nunca va al repositorio (`gobierno/secreto.py`).
+
 ## Estado y circuito
 
 `estado.py` (dónde estoy, próximo paso) y `pipeline.py` (correr todo en orden) son
