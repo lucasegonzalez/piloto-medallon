@@ -21,6 +21,11 @@ eso pasa a una versión nueva.
 - Paso "Base de conocimiento": controla la ontología y arma `conocimiento.jsonl` para
   buscar, para agentes y para un RAG futuro (decisión 0009).
 - `docs/manual-desde-cero.md`, `docs/como-resolver-problemas.md` y `requirements.txt`.
+- `docs/evaluacion-contra-marcos.md`: el piloto contra DAMA-DMBOK, los marcos
+  well-architected de Databricks y AWS, los pilares de observabilidad de datos y el
+  monitoreo de Google SRE, con lo que falta en orden.
+- Paso "Perfil de los datos": distribución de cada columna por corrida, con aviso si
+  cambia mucho; sin valores de columnas personales.
 - Estándar de documentación (`docs/README.md`), registro de decisiones
   (`docs/decisiones/`), este registro de cambios y `gobierno/revisar_docs.py`.
 

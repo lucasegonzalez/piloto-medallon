@@ -13,7 +13,12 @@
      entidad, atributo, regla, relación, métrica, paso, decisión y trozo de
      documentación), todos con el mismo formato;
    - **genera** `docs/ontologia.md`, con un diagrama.
-3. **Manuales**: `docs/manual-desde-cero.md` (todo el piloto comando por comando) y
+3. **Evaluación contra marcos oficiales** (`docs/evaluacion-contra-marcos.md`) y, de lo
+   que faltaba, el pilar **distribución**: el paso "Perfil de los datos"
+   (`gobierno/perfil_datos.py`) mide cada columna de lo que llegó y avisa si cambia mucho
+   respecto de la corrida anterior. De las columnas personales solo guarda nulos y
+   distintos, nunca un valor.
+4. **Manuales**: `docs/manual-desde-cero.md` (todo el piloto comando por comando) y
    `docs/como-resolver-problemas.md` (método y casos reales). Además, `requirements.txt`
    con las versiones probadas.
 
@@ -44,6 +49,10 @@
   guía, referencia o explicación.
 
 ## Cómo comprobarlo
+
+Perfil: `.venv/bin/python gobierno/perfil_datos.py` dos veces seguidas → "sin cambios
+grandes". Si cambia algo grande en el origen (por ejemplo, el DBA corrige mucho), avisa
+qué columna y cuánto.
 
 ```bash
 .venv/bin/python gobierno/base_conocimiento.py      # "RESULTADO: ontología consistente"

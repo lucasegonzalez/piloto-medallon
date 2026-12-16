@@ -15,12 +15,13 @@ Pasos:
   8. dbt: frescura      dbt source freshness (avisa si el origen dejó de mandar datos)
   9. dbt: medir y oro   dbt run   (calidad, oro y una copia de oro por rol en acceso_<rol>)
  10. dbt: probar        dbt test
- 11. Excel de calidad   gobierno/exportar_calidad.py
- 12. Estructura         gobierno/exportar_estructura.py (consultas 1, 2 y 3 para Vigía)
- 13. Publicar oro       gobierno/publicar_oro.py (oro del rol "tablero", en CSV: publicado/ y PUBLICAR_EN)
- 14. Seguridad          gobierno/revisar_seguridad.py (nada personal publicado, sin credenciales en el repo)
- 15. Conocimiento      gobierno/base_conocimiento.py (ontología controlada + conocimiento.jsonl para buscar y para una IA)
- 16. Documentación      dbt docs generate en target/docs (la página web de dbt: recorrido.py docs)
+ 11. Perfil             gobierno/perfil_datos.py (distribución de cada columna; avisa si cambia mucho)
+ 12. Excel de calidad   gobierno/exportar_calidad.py
+ 13. Estructura         gobierno/exportar_estructura.py (consultas 1, 2 y 3 para Vigía)
+ 14. Publicar oro       gobierno/publicar_oro.py (oro del rol "tablero", en CSV: publicado/ y PUBLICAR_EN)
+ 15. Seguridad          gobierno/revisar_seguridad.py (nada personal publicado, sin credenciales en el repo)
+ 16. Conocimiento       gobierno/base_conocimiento.py (ontología controlada + conocimiento.jsonl para buscar y para una IA)
+ 17. Documentación      dbt docs generate en target/docs (la página web de dbt: recorrido.py docs)
 
 El DBA imaginario (dba/dba_imaginario.py) no es un paso: corrige en el sistema de
 origen cuando quiere, y la corrida siguiente lo toma en "Extraer del origen".
@@ -70,6 +71,7 @@ PASOS = [
     ("dbt: frescura del origen", [DBT, "source", "freshness", "--target-path", "target/frescura"], "sigue"),
     ("dbt: medir y oro", [DBT, "run"], "frena"),
     ("dbt: probar", [DBT, "test"], "sigue"),
+    ("Perfil de los datos", [PY, "gobierno/perfil_datos.py"], "sigue"),
     ("Excel de calidad", [PY, "gobierno/exportar_calidad.py"], "frena"),
     ("Estructura para Vigía", [PY, "gobierno/exportar_estructura.py"], "frena"),
     ("Publicar oro", [PY, "gobierno/publicar_oro.py"], "frena"),

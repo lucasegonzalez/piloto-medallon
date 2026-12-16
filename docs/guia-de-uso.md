@@ -66,12 +66,13 @@ Lo que corre `pipeline.py` (y Airflow, con la misma lista), en orden. "Frena": s
 | 8 | dbt: frescura del origen | dbt + DuckDB | sigue | Frescura: mira hace cuánto entró el último dato de cada fuente en bronce y avisa si el origen dejó de mandar. |
 | 9 | dbt: medir y oro | dbt + DuckDB | frena | Mide la calidad de lo que llega (entrada, calidad) y calcula la métrica certificada (oro). |
 | 10 | dbt: probar | dbt + DuckDB | sigue | Compuerta: pruebas de contrato, umbrales de Vigía, conservación y reconciliación. |
-| 11 | Excel de calidad | Python | frena | Arma la consulta 5 para cargar en Vigía y la lista de errores para el DBA (sin valores). |
-| 12 | Estructura para Vigía | Python + DuckDB | frena | Arma las consultas 1, 2 y 3: tablas, columnas, dependencias y relaciones. |
-| 13 | Publicar oro | DuckDB | frena | Deja oro, en la versión del rol tablero (sin datos personales), en CSV para el tablero (publicado/ y, si se define PUBLICAR_EN, la carpeta de Drive). Solo oro, nunca bronce ni plata. |
-| 14 | Revisión de seguridad | Python | frena | Revisa que lo publicado no tenga datos personales ni sensibles y que el repositorio no tenga credenciales ni archivos de secretos. |
-| 15 | Base de conocimiento | Python | sigue | Controla la ontología (entidades, relaciones y dominios contra los datos y las pruebas de dbt) y arma la base de conocimiento para personas y máquinas. |
-| 16 | Documentación de dbt | dbt | sigue | Genera la página web de dbt (linaje y pruebas) en target/docs. |
+| 11 | Perfil de los datos | DuckDB | sigue | Mide cada columna de lo que llegó (nulos, distintos y, si no es personal, mínimo, máximo y promedio) y avisa si cambia mucho respecto de la corrida anterior. |
+| 12 | Excel de calidad | Python | frena | Arma la consulta 5 para cargar en Vigía y la lista de errores para el DBA (sin valores). |
+| 13 | Estructura para Vigía | Python + DuckDB | frena | Arma las consultas 1, 2 y 3: tablas, columnas, dependencias y relaciones. |
+| 14 | Publicar oro | DuckDB | frena | Deja oro, en la versión del rol tablero (sin datos personales), en CSV para el tablero (publicado/ y, si se define PUBLICAR_EN, la carpeta de Drive). Solo oro, nunca bronce ni plata. |
+| 15 | Revisión de seguridad | Python | frena | Revisa que lo publicado no tenga datos personales ni sensibles y que el repositorio no tenga credenciales ni archivos de secretos. |
+| 16 | Base de conocimiento | Python | sigue | Controla la ontología (entidades, relaciones y dominios contra los datos y las pruebas de dbt) y arma la base de conocimiento para personas y máquinas. |
+| 17 | Documentación de dbt | dbt | sigue | Genera la página web de dbt (linaje y pruebas) en target/docs. |
 
 ## Dónde se ve cada cosa
 
@@ -100,6 +101,8 @@ Lo que corre `pipeline.py` (y Airflow, con la misma lista), en orden. "Frena": s
 | Entidades, relaciones y dominios (ontología y taxonomía) | `gobierno/ontologia.yml` (se edita) y `docs/ontologia.md` (generado, con diagrama) |
 | Todo lo que el sistema sabe, para buscar o para una IA | `gobierno/exportes/conocimiento.jsonl` (un registro por cosa, con su sensibilidad) |
 | Cómo resolver un problema | `docs/como-resolver-problemas.md` |
+| Cómo cambia cada columna entre corridas (distribución) | `lakehouse/_estado/perfil.json` y `perfil-historial.jsonl`; Vigía → Circuito |
+| Qué falta según los marcos de la industria | `docs/evaluacion-contra-marcos.md` |
 | Si lo publicado es seguro | `estado.py` (línea "Seguridad"); Vigía → Circuito → controles de "Revisión de seguridad" |
 | Cada paso de una corrida en verde o rojo, con su registro | Airflow: `airflow_local.py levantar` → http://localhost:8080 → `piloto_medallon` → **Grid** (y `estado.py` dice cómo terminó la última) |
 

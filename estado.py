@@ -402,6 +402,15 @@ def seguridad() -> str | None:
     return "\n".join(lineas) or None
 
 
+def perfil() -> str | None:
+    p = leer_json(ESTADO / "perfil_datos.json")
+    if not p:
+        return None
+    return (f"Perfil de los datos: {p.get('columnas')} columnas; "
+            + (f"{p['cambios']} cambiaron mucho respecto de la corrida anterior (mirá el Circuito)."
+               if p.get("cambios") else "sin cambios grandes."))
+
+
 def conocimiento() -> str | None:
     c = leer_json(ESTADO / "base_conocimiento.json")
     if not c:
@@ -461,6 +470,9 @@ def main() -> int:
     seg = seguridad()
     if seg:
         print(seg)
+    per = perfil()
+    if per:
+        print(per)
     con = conocimiento()
     if con:
         print(con)

@@ -99,6 +99,14 @@ QUE_ES = {
                      "Si es una credencial en el repositorio: sacala, cambiala (ya hay que darla por expuesta) y no la vuelvas a escribir en un archivo versionado.",
                      "Reintentá: .venv/bin/python gobierno/revisar_seguridad.py"],
     },
+    "perfil_de_los_datos": {
+        "herramienta": "DuckDB", "zona": "dbt",
+        "que_hace": "Mide cada columna de lo que llegó (nulos, distintos y, si no es personal, mínimo, máximo y promedio) y avisa si cambia mucho respecto de la corrida anterior.",
+        "constancia": "perfil_datos",
+        "si_falla": ["Un aviso no frena: mirá qué columna cambió y si tiene explicación (un mes nuevo, un cambio en el origen).",
+                     "Si no la tiene, revisá la última carga de esa tabla en bronce y preguntale al DBA.",
+                     "Los límites están en LIMITES de gobierno/perfil_datos.py."],
+    },
     "base_de_conocimiento": {
         "herramienta": "Python", "zona": "vigia",
         "que_hace": "Controla la ontología (entidades, relaciones y dominios contra los datos y las pruebas de dbt) y arma la base de conocimiento para personas y máquinas.",

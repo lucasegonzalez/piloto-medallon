@@ -13,7 +13,7 @@ complica la documentación.
 |---|---|---|
 | **Tutorial** (aprender haciendo) | Recorrer una etapa de punta a punta y entenderla | `docs/aprendizaje/etapa-NN-*.md`, `herramienta-*.md` |
 | **Guía práctica** (resolver algo) | Saber qué hacer en una situación concreta | `docs/guia-de-uso.md`, `docs/manual-desde-cero.md`, `docs/como-resolver-problemas.md`, `docs/camino-a-produccion.md` |
-| **Referencia** (consultar un dato) | Reglas, contratos, entidades, columnas, comandos | `docs/estandares.md`, `docs/ontologia.md`, `docs/datos.md`, `gobierno/*.yml`, documentación de dbt (`recorrido.py docs`) |
+| **Referencia** (consultar un dato) | Reglas, contratos, entidades, columnas, comandos | `docs/estandares.md`, `docs/evaluacion-contra-marcos.md`, `docs/ontologia.md`, `docs/datos.md`, `gobierno/*.yml`, documentación de dbt (`recorrido.py docs`) |
 | **Explicación** (entender por qué) | Las decisiones y su contexto | `docs/decisiones/` |
 
 ## Registros que acompañan a la documentación
