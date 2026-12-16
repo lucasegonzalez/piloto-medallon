@@ -1,0 +1,200 @@
+{
+  "esquema": "piloto-medallon/clasificacion/v1",
+  "origen": "Vigía datos · metadatos.json (carpeta vigia-prueba) + gobierno/politica_acceso.yml",
+  "leido": "2026-12-16T13:59:58+00:00",
+  "columnas": {
+    "plata_alumnos._batch_id": {
+      "clasificacion": "interno",
+      "fuente": "vigia"
+    },
+    "plata_alumnos._file_sha256": {
+      "clasificacion": "interno",
+      "fuente": "vigia"
+    },
+    "plata_alumnos._ingested_at": {
+      "clasificacion": "interno",
+      "fuente": "vigia"
+    },
+    "plata_alumnos._processed_at": {
+      "clasificacion": "interno",
+      "fuente": "vigia"
+    },
+    "plata_alumnos._source_file": {
+      "clasificacion": "interno",
+      "fuente": "vigia"
+    },
+    "plata_alumnos.apellido": {
+      "clasificacion": "personal",
+      "fuente": "vigia"
+    },
+    "plata_alumnos.carrera_id": {
+      "clasificacion": "interno",
+      "fuente": "vigia"
+    },
+    "plata_alumnos.carrera_nombre": {
+      "clasificacion": "publico",
+      "fuente": "vigia"
+    },
+    "plata_alumnos.dni": {
+      "clasificacion": "personal",
+      "fuente": "vigia"
+    },
+    "plata_alumnos.email": {
+      "clasificacion": "personal",
+      "fuente": "vigia"
+    },
+    "plata_alumnos.fecha_ingreso": {
+      "clasificacion": "interno",
+      "fuente": "vigia"
+    },
+    "plata_alumnos.fecha_nacimiento": {
+      "clasificacion": "personal",
+      "fuente": "vigia"
+    },
+    "plata_alumnos.legajo": {
+      "clasificacion": "personal",
+      "fuente": "vigia"
+    },
+    "plata_alumnos.nombre": {
+      "clasificacion": "personal",
+      "fuente": "vigia"
+    },
+    "plata_alumnos.sede": {
+      "clasificacion": "publico",
+      "fuente": "vigia"
+    },
+    "plata_facturas._batch_id": {
+      "clasificacion": "interno",
+      "fuente": "vigia"
+    },
+    "plata_facturas._file_sha256": {
+      "clasificacion": "interno",
+      "fuente": "vigia"
+    },
+    "plata_facturas._ingested_at": {
+      "clasificacion": "interno",
+      "fuente": "vigia"
+    },
+    "plata_facturas._processed_at": {
+      "clasificacion": "interno",
+      "fuente": "vigia"
+    },
+    "plata_facturas._source_file": {
+      "clasificacion": "interno",
+      "fuente": "vigia"
+    },
+    "plata_facturas.fecha_emision": {
+      "clasificacion": "interno",
+      "fuente": "vigia"
+    },
+    "plata_facturas.legajo": {
+      "clasificacion": "personal",
+      "fuente": "vigia"
+    },
+    "plata_facturas.monto": {
+      "clasificacion": "interno",
+      "fuente": "vigia"
+    },
+    "plata_facturas.nro_factura": {
+      "clasificacion": "interno",
+      "fuente": "vigia"
+    },
+    "plata_facturas.periodo": {
+      "clasificacion": "interno",
+      "fuente": "vigia"
+    },
+    "plata_facturas.vencimiento": {
+      "clasificacion": "interno",
+      "fuente": "vigia"
+    },
+    "plata_pagos._batch_id": {
+      "clasificacion": "interno",
+      "fuente": "vigia"
+    },
+    "plata_pagos._file_sha256": {
+      "clasificacion": "interno",
+      "fuente": "vigia"
+    },
+    "plata_pagos._ingested_at": {
+      "clasificacion": "interno",
+      "fuente": "vigia"
+    },
+    "plata_pagos._processed_at": {
+      "clasificacion": "interno",
+      "fuente": "vigia"
+    },
+    "plata_pagos._source_file": {
+      "clasificacion": "interno",
+      "fuente": "vigia"
+    },
+    "plata_pagos.fecha": {
+      "clasificacion": "interno",
+      "fuente": "vigia"
+    },
+    "plata_pagos.medio_pago": {
+      "clasificacion": "interno",
+      "fuente": "vigia"
+    },
+    "plata_pagos.monto": {
+      "clasificacion": "interno",
+      "fuente": "vigia"
+    },
+    "plata_pagos.nro_factura": {
+      "clasificacion": "interno",
+      "fuente": "vigia"
+    },
+    "plata_pagos.nro_pago": {
+      "clasificacion": "interno",
+      "fuente": "vigia"
+    },
+    "oro_deuda_vencida_por_alumno.legajo": {
+      "clasificacion": "personal",
+      "fuente": "vigia",
+      "origen": "plata_alumnos.legajo"
+    },
+    "oro_deuda_vencida_por_alumno.nombre": {
+      "clasificacion": "personal",
+      "fuente": "vigia",
+      "origen": "plata_alumnos.nombre"
+    },
+    "oro_deuda_vencida_por_alumno.apellido": {
+      "clasificacion": "personal",
+      "fuente": "vigia",
+      "origen": "plata_alumnos.apellido"
+    },
+    "oro_deuda_vencida_por_alumno.carrera_nombre": {
+      "clasificacion": "publico",
+      "fuente": "vigia",
+      "origen": "plata_alumnos.carrera_nombre"
+    },
+    "oro_deuda_vencida_por_alumno.sede": {
+      "clasificacion": "publico",
+      "fuente": "vigia",
+      "origen": "plata_alumnos.sede"
+    }
+  },
+  "sin_clasificar": [],
+  "politica": {
+    "roles": {
+      "tesoreria": {
+        "publico": "ver",
+        "interno": "ver",
+        "personal": "ver",
+        "sensible": "ocultar"
+      },
+      "analistas": {
+        "publico": "ver",
+        "interno": "ver",
+        "personal": "seudonimo",
+        "sensible": "ocultar"
+      },
+      "tablero": {
+        "publico": "ver",
+        "interno": "ver",
+        "personal": "ocultar",
+        "sensible": "ocultar"
+      }
+    },
+    "publicar": "tablero"
+  }
+}

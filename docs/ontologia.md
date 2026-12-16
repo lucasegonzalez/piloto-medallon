@@ -28,13 +28,13 @@ Persona inscripta en una carrera de la universidad. Se identifica por su legajo.
 |---|---|---|
 | `legajo` | Número que identifica al alumno en la universidad. | personal |
 | `dni` | Documento nacional de identidad, solo números. | personal |
-| `nombre` | Nombre de pila. | personal (sin clasificar en Vigía) |
-| `apellido` | Apellido. | personal (sin clasificar en Vigía) |
-| `email` | Correo institucional. | personal (sin clasificar en Vigía) |
-| `fecha_nacimiento` | Fecha de nacimiento. | personal (sin clasificar en Vigía) |
-| `carrera_id` | Carrera en la que está inscripto. | interno (sin clasificar en Vigía) |
-| `sede` | Sede donde cursa. | interno (sin clasificar en Vigía) |
-| `fecha_ingreso` | Fecha en que ingresó a la carrera. | interno (sin clasificar en Vigía) |
+| `nombre` | Nombre de pila. | personal |
+| `apellido` | Apellido. | personal |
+| `email` | Correo institucional. | personal |
+| `fecha_nacimiento` | Fecha de nacimiento. | personal |
+| `carrera_id` | Carrera en la que está inscripto. | interno |
+| `sede` | Sede donde cursa. | publico |
+| `fecha_ingreso` | Fecha en que ingresó a la carrera. | interno |
 
 ### Carrera
 
@@ -54,12 +54,12 @@ Cuota mensual que se le cobra a un alumno, con su vencimiento y monto. También:
 
 | Columna | Qué es | Clasificación |
 |---|---|---|
-| `nro_factura` | Número de la factura. | interno (sin clasificar en Vigía) |
-| `legajo` | Alumno al que se le factura. | personal (sin clasificar en Vigía) |
-| `periodo` | Mes que se factura (AAAA-MM). | interno (sin clasificar en Vigía) |
-| `fecha_emision` | Fecha en que se emitió. | interno (sin clasificar en Vigía) |
-| `vencimiento` | Fecha límite de pago. | interno (sin clasificar en Vigía) |
-| `monto` | Importe facturado, en pesos. | interno (sin clasificar en Vigía) |
+| `nro_factura` | Número de la factura. | interno |
+| `legajo` | Alumno al que se le factura. | personal |
+| `periodo` | Mes que se factura (AAAA-MM). | interno |
+| `fecha_emision` | Fecha en que se emitió. | interno |
+| `vencimiento` | Fecha límite de pago. | interno |
+| `monto` | Importe facturado, en pesos. | interno |
 
 ### Pago
 
@@ -67,11 +67,11 @@ Dinero recibido para cancelar, total o parcialmente, una factura. También: cobr
 
 | Columna | Qué es | Clasificación |
 |---|---|---|
-| `nro_pago` | Número del pago. | interno (sin clasificar en Vigía) |
-| `nro_factura` | Factura que cancela. | interno (sin clasificar en Vigía) |
-| `fecha` | Fecha en que se recibió. | interno (sin clasificar en Vigía) |
-| `monto` | Importe pagado, en pesos. | interno (sin clasificar en Vigía) |
-| `medio_pago` | Efectivo, transferencia, tarjeta o billetera virtual. | interno (sin clasificar en Vigía) |
+| `nro_pago` | Número del pago. | interno |
+| `nro_factura` | Factura que cancela. | interno |
+| `fecha` | Fecha en que se recibió. | interno |
+| `monto` | Importe pagado, en pesos. | interno |
+| `medio_pago` | Efectivo, transferencia, tarjeta o billetera virtual. | interno |
 
 ## Relaciones
 
