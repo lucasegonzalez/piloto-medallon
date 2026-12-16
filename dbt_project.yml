@@ -28,6 +28,10 @@ vars:
   # inventados llegan hasta diciembre de 2025. Otra fecha:
   #   .venv/bin/dbt run --vars '{fecha_corte: "2025-06-30"}'
   fecha_corte: "2025-12-31"
+  # Cuánto puede cambiar la métrica certificada entre corridas antes de avisar
+  # (tests/oro_salto_de_la_metrica.sql). 0.30 = 30 %. Es una regla de monitoreo de la
+  # plataforma; si el área quiere otro margen, se cambia acá con una rama.
+  salto_maximo_metrica: 0.30
 
 models:
   piloto_medallon:

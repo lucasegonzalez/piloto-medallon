@@ -56,7 +56,7 @@
 ```bash
 .venv/bin/python pipeline.py
 head -1 publicado/oro_deuda_vencida_por_alumno.csv   # sin legajo, nombre ni apellido
-.venv/bin/python -c "import duckdb; print(duckdb.connect('piloto_medallon.duckdb', read_only=True).sql('select * from acceso_analistas.oro_deuda_vencida_por_alumno limit 3'))"
+.venv/bin/python -c "import duckdb; con = duckdb.connect('piloto_medallon.duckdb', read_only=True); print(con.sql('select * from acceso_analistas.oro_deuda_vencida_por_alumno limit 3'))"
 .venv/bin/python gobierno/revisar_seguridad.py         # RESULTADO: sin hallazgos
 ```
 

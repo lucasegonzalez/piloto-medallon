@@ -169,15 +169,20 @@ def cargar(spark: SparkSession, fname: str, sha: str, ya_cargados: set[str],
     """Carga un archivo si su sha256 no fue cargado. Devuelve True si cargó."""
     path = ORIGEN / fname
     destino = tabla_destino(fname)
-    if sha in ya_cargados:
-        print(f"SALTEADO  {fname:<22} (sha256 ya cargado) -> {destino}")
-        return False
-
+    # El contrato se revisa en cada corrida, se cargue o no el archivo: así el Circuito
+    # siempre muestra el estado de todos los archivos del origen, no solo de los nuevos.
     problema = revisar_contrato(fname, contrato)
+    ya = sha in ya_cargados
     controles.append({"nombre": f"contrato_{fname}", "sobre": f"origen.{fname}",
                       "que_revisa": "Que el archivo traiga las columnas del contrato con el origen",
-                      "estado": "fail" if problema else "pass", "severidad": "error",
-                      "mensaje": problema or "columnas como en el contrato"})
+                      # Un archivo ya cargado (de antes del contrato) no frena: avisa.
+                      "estado": ("warn" if ya else "fail") if problema else "pass",
+                      "severidad": "error",
+                      "mensaje": (problema + ("; ya estaba cargado: la próxima entrega tiene que cumplir"
+                                              if ya else "")) if problema else "columnas como en el contrato"})
+    if ya:
+        print(f"SALTEADO  {fname:<22} (sha256 ya cargado) -> {destino}")
+        return False
     if problema:
         print(f"RECHAZADO {fname:<22} no cumple el contrato: {problema}. No se carga.")
         return False

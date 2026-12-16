@@ -45,7 +45,7 @@ en el orden real, y decir si coincide con lo esperado. No arreglás nada y no un
 | Oro | `CERTIFICADA`, $ 301.368.097 en 1743 de 1860 alumnos (+ $ 25.383.467 fuera) |
 | Frescura del origen | `PASS` en bronce_facturas y bronce_pagos (2 de 2) |
 | Clasificación de Vigía | 12 modelos por rol en `models/acceso/`; publica: tablero |
-| Bronce | controles `contrato_<archivo>` en pass; ningún RECHAZADO |
+| Bronce | un control `contrato_<archivo>` por archivo de origen, todos en pass (también si todo sale SALTEADO); ningún RECHAZADO. `volumen_<archivo>` aparece solo cuando entra un archivo nuevo |
 | Publicado | `oro_deuda_vencida_por_alumno.csv` sin `legajo`, `nombre` ni `apellido` |
 | Revisión de seguridad | `RESULTADO: sin hallazgos` (el aviso de columnas sin clasificar no frena) |
 | Documentación | `.venv/bin/python gobierno/revisar_docs.py` → `RESULTADO: sigue el estándar` |

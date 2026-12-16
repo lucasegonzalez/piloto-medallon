@@ -39,6 +39,10 @@ eso pasa a una versión nueva.
 ### Corregido
 - Siete lugares que escondían el motivo de un error (`except` demasiado amplios o con `pass`).
 - La revisión de seguridad marcaba `.env.example` como archivo de secretos.
+- El contrato con el origen se revisa en cada corrida, no solo cuando entra un archivo
+  nuevo: antes, sin cargas nuevas, el Circuito no mostraba ningún control de contrato.
+- El límite del aviso de salto de la métrica pasa a `dbt_project.yml`
+  (`salto_maximo_metrica`).
 
 ### Seguridad
 - Lo publicado para Looker y Drive ya no incluye legajo, nombre ni apellido.
