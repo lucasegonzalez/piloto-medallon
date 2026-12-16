@@ -43,6 +43,9 @@ eso pasa a una versión nueva.
   nuevo: antes, sin cargas nuevas, el Circuito no mostraba ningún control de contrato.
 - El límite del aviso de salto de la métrica pasa a `dbt_project.yml`
   (`salto_maximo_metrica`).
+- Los límites del perfil de los datos pasan a `gobierno/monitoreo.yml`.
+- El verificador distingue tres escenarios (datos nuevos, después del DBA, después del
+  DBA y de los pagos simulados) y separa los números de las invariantes.
 
 ### Seguridad
 - Lo publicado para Looker y Drive ya no incluye legajo, nombre ni apellido.

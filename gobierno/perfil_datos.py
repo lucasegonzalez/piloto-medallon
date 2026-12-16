@@ -9,9 +9,9 @@ entrada_* de DuckDB, la última carga con los tipos de plata) mide:
   ni sensibles: de una columna personal no se guarda ningún valor, ni siquiera el máximo).
 
 Lo compara con la corrida anterior y avisa (no frena) si cambia mucho:
-- el % de nulos sube más de LIMITES["nulos_puntos"] puntos;
-- los distintos caen a menos de la mitad;
-- el promedio se mueve más de LIMITES["promedio_pct"] %.
+- el % de nulos sube más de los puntos que dice gobierno/monitoreo.yml;
+- los distintos caen por debajo de la fracción que dice;
+- el promedio se mueve más del % que dice.
 
 Guarda el perfil en lakehouse/_estado/perfil.json y suma una línea por corrida a
 perfil-historial.jsonl. Solo agregados: nunca filas (decisión 0003).
@@ -34,7 +34,18 @@ BD = BASE / "piloto_medallon.duckdb"
 ESTADO = BASE / "lakehouse" / "_estado"
 ACTUAL = ESTADO / "perfil.json"
 HISTORIAL = ESTADO / "perfil-historial.jsonl"
-LIMITES = {"nulos_puntos": 10.0, "promedio_pct": 30.0, "distintos_razon": 0.5}
+MONITOREO = BASE / "gobierno" / "monitoreo.yml"
+
+
+def leer_limites() -> dict:
+    """Límites de gobierno/monitoreo.yml. Si falta una clave, frena: un límite que no se
+    sabe de dónde sale es un aviso que nadie puede explicar."""
+    import yaml
+    p = yaml.safe_load(MONITOREO.read_text(encoding="utf-8"))["perfil"]
+    return {k: float(p[k]) for k in ("nulos_puntos", "promedio_pct", "distintos_razon")}
+
+
+LIMITES = leer_limites()
 NUMERICOS = ("INT", "DECIMAL", "DOUBLE", "FLOAT", "NUMERIC", "REAL", "HUGEINT")
 FECHAS = ("DATE", "TIMESTAMP")
 

@@ -106,7 +106,7 @@ QUE_ES = {
         "constancia": "perfil_datos",
         "si_falla": ["Un aviso no frena: mirá qué columna cambió y si tiene explicación (un mes nuevo, un cambio en el origen).",
                      "Si no la tiene, revisá la última carga de esa tabla en bronce y preguntale al DBA.",
-                     "Los límites están en LIMITES de gobierno/perfil_datos.py."],
+                     "Los límites están en gobierno/monitoreo.yml (se cambian con una rama)."],
     },
     "base_de_conocimiento": {
         "herramienta": "Python", "zona": "vigia",

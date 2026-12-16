@@ -1,0 +1,11 @@
+# Límites de los avisos de monitoreo de la plataforma. Son reglas de plataforma (no de
+# negocio): se cambian con una rama. Ver docs/estandares.md.
+#
+# Perfil de los datos (gobierno/perfil_datos.py): avisa si, de una corrida a otra,
+perfil:
+  nulos_puntos: 10.0        # el % de nulos de una columna sube más de estos puntos
+  promedio_pct: 30.0        # el promedio de una columna numérica se mueve más de este %
+  distintos_razon: 0.5      # los valores distintos caen por debajo de esta fracción
+#
+# El salto de la métrica certificada está en dbt_project.yml (salto_maximo_metrica),
+# porque lo usa una prueba de dbt.

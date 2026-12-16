@@ -32,34 +32,53 @@ en el orden real, y decir si coincide con lo esperado. No arreglás nada y no un
 4. `cat lakehouse/_estado/circuito.json`: el estado de la corrida tiene que ser `ok` o
    `aviso` (los 3 avisos de dbt son esperados) y ningún paso en `fallo`.
 
-## Números esperados (datos de prueba)
+## Primero: en qué escenario estás
+
+Los números absolutos dependen de lo que ya pasó en el origen. Antes de comparar,
+fijate en cuál de estos escenarios estás y usá esa columna:
+
+- **A. Datos recién generados**: no existe `lakehouse/_estado/dba.json` y no hay
+  `origen/pagos_inc_*.csv`.
+- **B. Después del DBA** (`--porcentaje 60`): existe `dba.json`, sin `pagos_inc_*.csv`.
+- **C. Después del DBA y de 35 pagos simulados** (25 + 10 con 3 atrasados): existe
+  `dba.json` y hay 2 archivos `pagos_inc_*.csv`. Es el estado de la Mac desde el 15/12.
+
+Si no coincide con ninguno, no inventes un esperado: comprobá las invariantes (abajo)
+y decile a Lucas en qué estado está el origen.
+
+| Qué | A. Recién generados | B. Después del DBA | C. DBA + 35 pagos |
+|---|---|---|---|
+| dbt test, avisos (filas) | 1893, 321 y 20 | 858, 121 y 20 | 858, 121 y 20 |
+| Lista para el DBA | 1183 errores | 737 | 737 |
+| Oro | $ 301.368.097 en 1743 de 1860 (+ $ 25.383.467 fuera) | $ 317.371.464 en 1832 de 1948 | $ 317.011.789 en 1831 de 1948 (+ $ 11.757.620 fuera) |
+| Controles de contrato | 5 | 5 | 7 (uno por archivo de origen) |
+| Control 5 de plata, incrementales | 0 | 0 | 35 |
+
+## Invariantes (valen en cualquier escenario)
 
 | Qué | Esperado |
 |---|---|
-| Validación de plata | `RESULTADO: todo coincide` |
+| Validación de plata | `RESULTADO: todo coincide`; control 5: `nro_pago repetidos en plata_pagos: 0` |
 | dbt run | `PASS=27 WARN=0 ERROR=0` (15 de antes + 12 copias por rol) |
-| dbt test | `PASS=33 WARN=3 ERROR=0` (avisos: 1893, 321 y 20 filas; 2 pruebas nuevas: acceso y salto de la métrica) |
+| dbt test | `PASS=33 WARN=3 ERROR=0` |
+| Oro | `CERTIFICADA` |
 | Consulta 5 | 42 filas |
-| Lista para el DBA | 1183 errores |
 | Estructura | 16 objetos, 174 columnas, linaje 8; consulta 3: 7 claves + 3 relaciones |
-| Oro | `CERTIFICADA`, $ 301.368.097 en 1743 de 1860 alumnos (+ $ 25.383.467 fuera) |
 | Frescura del origen | `PASS` en bronce_facturas y bronce_pagos (2 de 2) |
 | Clasificación de Vigía | 12 modelos por rol en `models/acceso/`; publica: tablero |
 | Bronce | un control `contrato_<archivo>` por archivo de origen, todos en pass (también si todo sale SALTEADO); ningún RECHAZADO. `volumen_<archivo>` aparece solo cuando entra un archivo nuevo |
 | Publicado | `oro_deuda_vencida_por_alumno.csv` sin `legajo`, `nombre` ni `apellido` |
-| Revisión de seguridad | `RESULTADO: sin hallazgos` (el aviso de columnas sin clasificar no frena) |
+| Revisión de seguridad | `RESULTADO: sin hallazgos` |
+| Perfil de los datos | 26 columnas; la primera vez "primera corrida"; después, "sin cambios grandes" si el origen no cambió |
+| Base de conocimiento | `RESULTADO: ontología consistente` (unos 270 registros) |
 | Documentación | `.venv/bin/python gobierno/revisar_docs.py` → `RESULTADO: sigue el estándar` |
-| Pruebas unitarias | `.venv/bin/python -m pytest pruebas -q` → todas pasan (35) |
-| Perfil de los datos | `Perfil de los datos: 26 columnas`; `RESULTADO: sin cambios grandes` (después del DBA puede avisar: es esperable) |
-| Base de conocimiento | `RESULTADO: ontología consistente`; unos 240 registros en `gobierno/exportes/conocimiento.jsonl` |
-| Validación de plata, control 5 | `nro_pago repetidos en plata_pagos: 0`; incrementales: 0 |
-| Registro del circuito | 17 pasos, ninguno en `fallo`; expectativas: 36 pruebas de dbt + 2 de frescura + 10 reglas de Vigía + controles |
+| Pruebas unitarias | `.venv/bin/python -m pytest pruebas -q` → todas pasan |
+| Registro del circuito | 17 pasos, ninguno en `fallo` |
 | Log de la corrida | existe `lakehouse/_estado/logs/<corrida>.jsonl` con `corrida_termina` al final |
+| Archivos generados | `docs/ontologia.md` puede quedar modificado: se regenera desde Vigía en cada corrida (es esperado) |
 
-Si el DBA imaginario ya corrigió (existe `lakehouse/_estado/dba.json`), los números
-cambian: con `--porcentaje 60` desde cero, la lista queda en 737 y oro en
-$ 317.371.464 (1832 de 1948). Para volver a los números de la tabla:
-`origen_sql/crear_base.py --rehacer` y borrar `lakehouse/` (avisale a Lucas antes).
+Para volver al escenario A: `origen_sql/crear_base.py --rehacer` y borrar `lakehouse/`
+(avisale a Lucas antes: se pierde lo que hizo el DBA y los pagos simulados).
 
 ## Prueba de ingesta incremental (si Lucas la pide)
 
