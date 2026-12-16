@@ -51,7 +51,7 @@ SECRETOS = [
     ("token escrito", re.compile(r"\b(token|api_key|apikey|secret)\s*[=:]\s*['\"][A-Za-z0-9_\-]{16,}['\"]", re.I)),
     ("token de GitHub", re.compile(r"\bgh[pousr]_[A-Za-z0-9]{30,}\b")),
 ]
-ARCHIVOS_SECRETOS = re.compile(r"(^|/)(\.env(\..*)?|.*\.pem|.*\.key|.*\.p12|credentials.*\.json|.*secret.*\.json)$", re.I)
+ARCHIVOS_SECRETOS = re.compile(r"(^|/)(\.env(?!\.example$)(\..*)?|.*\.pem|.*\.key|.*\.p12|credentials.*\.json|.*secret.*\.json)$", re.I)
 NO_REVISAR = re.compile(r"(^|/)(\.env\.example|.*\.(png|jpg|jpeg|gif|xlsx|parquet|duckdb|sqlite|ico|pdf|zip))$", re.I)
 
 

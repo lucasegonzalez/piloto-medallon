@@ -58,6 +58,13 @@ una rama.
 `gobierno/base_conocimiento.py`. Una tabla o relación nueva va primero a la ontología.
 La base de conocimiento nunca lleva valores de filas.
 
+## Pruebas y oficio
+
+Cada pieza nueva con lógica suma su prueba en `pruebas/` (pytest, sin Java ni datos).
+Ningún `except` se traga un error (`pruebas/test_sin_errores_silenciosos.py`). Las
+versiones van en `requirements.txt`; lo que se necesite para desarrollar, en
+`requirements-dev.txt`. GitHub Actions corre todo en cada rama.
+
 ## Estándares
 
 `docs/estandares.md` tiene las reglas de plataforma por etapa (ingesta idempotente e

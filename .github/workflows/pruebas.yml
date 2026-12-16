@@ -1,0 +1,43 @@
+# Integración continua: en cada rama y cada pedido de unión (pull request), GitHub corre
+# las pruebas en una máquina limpia. Si algo falla, se ve en la rama antes de unirla.
+# No usa datos reales ni secretos: las pruebas arman lo mínimo que necesitan.
+name: pruebas
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Instalar
+        run: python -m pip install -r requirements-dev.txt
+      - name: Pruebas unitarias (pytest)
+        run: python -m pytest pruebas -q
+      - name: Documentación según el estándar
+        run: python gobierno/revisar_docs.py
+      - name: Revisión de seguridad (credenciales en el repositorio)
+        env:
+          CLAVE_SEUDONIMO: clave-solo-para-ci
+        run: python gobierno/revisar_seguridad.py
+      - name: dbt compila (sin datos)
+        env:
+          CLAVE_SEUDONIMO: clave-solo-para-ci
+        run: dbt parse --profiles-dir .
+
+  imagen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir la imagen de Docker
+        run: docker build -t piloto-medallon .
+      - name: Probar que Spark arranca dentro de la imagen
+        run: docker run --rm piloto-medallon python spark_hello.py

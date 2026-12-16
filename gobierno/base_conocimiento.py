@@ -250,8 +250,10 @@ def main() -> int:
             if fila:
                 certificado = {"fecha_corte": str(fila[0]), "total": float(fila[1]),
                                "alumnos_con_deuda": fila[2], "alumnos_validados": fila[3]}
-        except duckdb.Error:
-            pass
+        except duckdb.Error as e:
+            # Sin la métrica certificada la base se arma igual, pero se dice por qué falta.
+            print(f"  ! no pude leer la métrica certificada de oro ({type(e).__name__}: {e}); "
+                  "la base de conocimiento va sin el último valor")
         con.close()
     for mid, m in metricas.items():
         usadas = sorted({t for t, _ in m.get("columnas", [])})

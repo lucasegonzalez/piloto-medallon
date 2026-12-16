@@ -1,0 +1,3 @@
+# Para desarrollar y probar (además de requirements.txt).
+-r requirements.txt
+pytest>=8

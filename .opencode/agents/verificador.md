@@ -11,6 +11,9 @@ permission:
     ".venv/bin/python airflow_local.py correr*": allow
     ".venv/bin/python origen_sql/simular_dia.py*": allow
     ".venv/bin/python gobierno/revisar_docs.py*": allow
+    ".venv/bin/python -m pytest*": allow
+    ".venv/bin/python -m pip install -r requirements-dev.txt": allow
+    ".venv/bin/python gobierno/estimar_costo.py*": allow
     ".venv/bin/python gobierno/revisar_seguridad.py*": allow
     "git status*": allow
     "git log*": allow
@@ -46,6 +49,7 @@ en el orden real, y decir si coincide con lo esperado. No arreglás nada y no un
 | Publicado | `oro_deuda_vencida_por_alumno.csv` sin `legajo`, `nombre` ni `apellido` |
 | Revisión de seguridad | `RESULTADO: sin hallazgos` (el aviso de columnas sin clasificar no frena) |
 | Documentación | `.venv/bin/python gobierno/revisar_docs.py` → `RESULTADO: sigue el estándar` |
+| Pruebas unitarias | `.venv/bin/python -m pytest pruebas -q` → todas pasan (35) |
 | Perfil de los datos | `Perfil de los datos: 26 columnas`; `RESULTADO: sin cambios grandes` (después del DBA puede avisar: es esperable) |
 | Base de conocimiento | `RESULTADO: ontología consistente`; unos 240 registros en `gobierno/exportes/conocimiento.jsonl` |
 | Validación de plata, control 5 | `nro_pago repetidos en plata_pagos: 0`; incrementales: 0 |

@@ -1,0 +1,17 @@
+.git
+.venv
+.venv-airflow
+.airflow
+.jdk
+lakehouse
+target
+logs
+publicado
+dbt_packages
+gobierno/exportes
+origen_sql/*.sqlite
+*.duckdb
+*.duckdb.wal
+__pycache__
+.env
+.env.*

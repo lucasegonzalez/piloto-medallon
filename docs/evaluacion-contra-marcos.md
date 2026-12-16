@@ -82,13 +82,13 @@ Estado: ✅ cubierto · 🟨 en parte · ⬜ falta.
 | Señales doradas: latencia, tráfico, errores, saturación | 🟨 | Duración por paso y filas (log por corrida); fallas y cuarentena | Saturación (memoria y disco) |
 | Alertar por síntomas, con poco ruido | ⬜ | Hay que mirar el Circuito | Alerta (mail o Teams) cuando la métrica no queda certificada o los datos del tablero no están frescos |
 | Manual de operación | ✅ | Guía de uso, `como-resolver-problemas.md`, `QUE_ES` | — |
-| Integración continua e infraestructura como código | ⬜ | La IA de la Mac prueba | CI en GitHub; Terraform en la etapa de AWS |
+| Integración continua e infraestructura como código | 🟨 | GitHub Actions: pruebas, documentación, seguridad, `dbt parse` e imagen de Docker | Spark de punta a punta en CI; Terraform en la etapa de AWS |
 
 ### Costo y eficiencia
 
 | Qué pide | Estado | Cómo está | Qué falta |
 |---|---|---|---|
-| Medir antes de optimizar | 🟨 | Duración por paso y tamaño por capa (en `conocimiento.jsonl`) | Estimación de costo por corrida en la nube |
+| Medir antes de optimizar | ✅ | Duración por paso y tamaño por capa; `estimar_costo.py` con precios con fecha y fuente | Comparar con servicios distribuidos para volúmenes grandes |
 | Presupuesto y alertas de gasto | ⬜ | — | Alerta de presupuesto de AWS (USD 5) en la etapa de AWS |
 
 ## Qué hacer, en orden

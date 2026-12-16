@@ -23,6 +23,7 @@ import os
 import re
 import tempfile
 import unicodedata
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -216,8 +217,9 @@ def _log(datos: dict, evento: str, nivel: str = "info", **campos) -> None:
                                 "origen": datos["corrida"].get("origen"), "evento": evento,
                                 **{k: v for k, v in campos.items() if v is not None}},
                                ensure_ascii=False, default=str) + "\n")
-    except OSError:
-        pass   # el log nunca frena el pipeline
+    except OSError as e:
+        # El log nunca frena el pipeline, pero tampoco falla en silencio.
+        print(f"[circuito] no pude escribir el log de la corrida: {e}", file=sys.stderr)
 
 
 def _podar_logs() -> None:
@@ -455,17 +457,26 @@ def _detalle(paso_id: str, desde: str | None) -> dict:
     return {}
 
 
+def _anterior_a(generado: str | None, desde: str | None, archivo: str) -> bool:
+    """True si un resultado de dbt es de antes del paso (o sea, viejo). Si alguna fecha no
+    se entiende, se avisa y se toma el resultado como actual: mejor mostrarlo con aviso
+    que esconderlo."""
+    if not (generado and desde):
+        return False
+    try:
+        return datetime.fromisoformat(generado.replace("Z", "+00:00")) < datetime.fromisoformat(desde)
+    except ValueError as e:
+        print(f"[circuito] no entiendo la fecha de {archivo} ({e}); lo tomo como actual", file=sys.stderr)
+        return False
+
+
 def _resultados_dbt(cual: str, desde: str | None) -> dict | None:
     r = _leer(RESULTADOS_DBT)
     if not r or r.get("args", {}).get("which") != cual:
         return None
     generado = r.get("metadata", {}).get("generated_at")
-    if desde and generado:
-        try:
-            if datetime.fromisoformat(generado.replace("Z", "+00:00")) < datetime.fromisoformat(desde):
-                return None
-        except ValueError:
-            pass
+    if _anterior_a(generado, desde, "run_results.json"):
+        return None
     return r
 
 
@@ -529,12 +540,8 @@ def expectativas_frescura(desde: str | None = None) -> list[dict]:
     if not r:
         return []
     cuando = r.get("metadata", {}).get("generated_at")
-    if desde and cuando:
-        try:
-            if datetime.fromisoformat(cuando.replace("Z", "+00:00")) < datetime.fromisoformat(desde):
-                return []
-        except ValueError:
-            pass
+    if _anterior_a(cuando, desde, "sources.json"):
+        return []
     salida = []
     for x in r.get("results", []):
         partes = x.get("unique_id", "").split(".")   # source.proyecto.fuente.tabla

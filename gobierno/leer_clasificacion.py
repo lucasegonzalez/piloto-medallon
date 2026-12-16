@@ -158,12 +158,9 @@ def main() -> None:
     constancia.write_text(json.dumps({"fecha": ahora, "cambiaron": cambiaron,
                                       "clasificadas_en_vigia": len(vigia),
                                       "sin_clasificar": len(sin_clasificar)}), encoding="utf-8")
-    try:
-        import circuito
-        circuito.anotar("leer_clasificacion", clasificadas_en_vigia=len(vigia),
-                        sin_clasificar=len(sin_clasificar), roles=len(politica["roles"]))
-    except Exception:  # noqa: BLE001 — la constancia del circuito nunca frena la lectura
-        pass
+    import circuito
+    circuito.anotar("leer_clasificacion", clasificadas_en_vigia=len(vigia),
+                    sin_clasificar=len(sin_clasificar), roles=len(politica["roles"]))
 
     print(f"Clasificadas en Vigía: {len(vigia)} columnas de plata.")
     for k, v in columnas.items():

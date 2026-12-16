@@ -1,0 +1,22 @@
+# Precios para estimar el costo de correr el piloto en AWS (gobierno/estimar_costo.py).
+# Son precios de lista, en dólares, región us-east-1 (Virginia), sin impuestos.
+# CAMBIAN: revisalos antes de pasarle un número a alguien, y actualizá la fecha.
+revisado: 2026-12-16
+moneda: USD
+fuentes:
+  - https://aws.amazon.com/ec2/pricing/on-demand/
+  - https://aws.amazon.com/s3/pricing/
+  - https://aws.amazon.com/ebs/pricing/
+
+computo:
+  instancia: m7i-flex.large          # 2 vCPU, 8 GiB (como tu Mac)
+  usd_por_hora: 0.0958               # bajo demanda, Linux
+  minutos_de_arranque: 5             # prender la máquina y preparar el entorno, por corrida
+
+almacenamiento:
+  s3_usd_por_gb_mes: 0.023           # S3 Standard, primeros 50 TB
+  s3_usd_por_1000_put: 0.005
+  s3_usd_por_1000_get: 0.0004
+  ebs_usd_por_gb_mes: 0.08           # disco gp3 de la máquina
+  ebs_gb: 30
+  copias_por_historial: 3            # Delta guarda versiones: el lakehouse ocupa más que la última foto

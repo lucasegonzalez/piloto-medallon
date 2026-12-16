@@ -192,7 +192,7 @@ def medicion_glosario() -> str | None:
             (h,) = con.execute("select huella_glosario from oro.oro_metrica_deuda_vencida").fetchone()
         finally:
             con.close()
-    except Exception:
+    except duckdb.Error:   # sin oro todavía: el paso 7 lo informa
         return None
     return h
 
@@ -211,7 +211,7 @@ def medicion_dbt() -> tuple[datetime | None, str | None]:
             f, h = con.execute("select medido_en, huella_reglas from calidad.calidad_corrida").fetchone()
         finally:
             con.close()
-    except Exception:  # tabla inexistente o base en uso
+    except duckdb.Error:  # tabla inexistente o base en uso: el paso 6 lo informa
         return None, None
     return (f if f.tzinfo else f.astimezone()), h
 
@@ -298,8 +298,9 @@ def paso_oro(p: Pasos, medido: datetime | None) -> None:
                                   from oro.oro_metrica_deuda_vencida""").fetchone()
         finally:
             con.close()
-    except Exception:
-        p.agregar(MAL, "Oro: métrica", "no está la tabla de oro", ".venv/bin/dbt run")
+    except duckdb.Error as e:
+        motivo = "la base está en uso por otro proceso" if "lock" in str(e).lower() else "no está la tabla de oro"
+        p.agregar(MAL, "Oro: métrica", f"{motivo} ({type(e).__name__})", ".venv/bin/dbt run")
         return
     corte, total, con_deuda, alumnos, fuera, estado = fila
     numero = (f"deuda vencida al {corte:%d/%m/%Y}: {pesos(total)} en {con_deuda} de {alumnos} "
@@ -425,8 +426,8 @@ def hallazgos_en_vigia() -> str:
     try:
         with urllib.request.urlopen(f"{VIGIA_URL}/api/mejoras", timeout=2) as r:
             datos = json.loads(r.read().decode("utf-8"))
-    except Exception:
-        return f"Vigía no responde en {VIGIA_URL} (¿está apagado?)."
+    except (OSError, ValueError) as e:   # URLError es un OSError; ValueError si no es JSON
+        return f"Vigía no responde en {VIGIA_URL} (¿está apagado?): {type(e).__name__}."
     lista = datos if isinstance(datos, list) else datos.get("mejoras", [])
     pendientes = [m for m in lista if m.get("estado") == "propuesta"]
     if not pendientes:
