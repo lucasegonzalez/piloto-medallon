@@ -52,6 +52,14 @@ lleguen solos, dos caminos:
 
 Queda una pestaña por CSV. Los números y las fechas se guardan como tales.
 
+**Permisos mínimos.** Sin manifiesto, Google le pide al script leer *y modificar* todo tu
+Drive. `tablero/appsscript.json` lo limita a lo que usa: leer Drive, escribir solo en
+esta hoja, el menú y la actualización diaria. Para usarlo: en Apps Script, Configuración
+del proyecto → "Mostrar el archivo de manifiesto appsscript.json" y pegar ese contenido.
+La primera ejecución pide autorización: como el script es tuyo y no está verificado por
+Google, aparece "Google no verificó esta app" → Configuración avanzada → Ir a … Revisá que
+la lista de permisos coincida con la del manifiesto antes de aceptar.
+
 ## 3. El tablero
 
 En [Looker Studio](https://lookerstudio.google.com/): Crear → Informe → Hojas de cálculo

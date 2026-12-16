@@ -17,6 +17,7 @@ eso pasa a una versión nueva.
   (flujo, armado del tablero en Looker Studio y cómo compartirlo).
 - Decisión 0011: tablero para mirar, mail para avisar, kanban para hacer.
 - Estándares de publicación y de comunicación en `docs/estandares.md`.
+- `tablero/appsscript.json`: permisos mínimos del script de Google (solo leer Drive).
 
 ### Cambiado
 - Solo se publica lo certificado: si la métrica no queda certificada, lo publicado no se
