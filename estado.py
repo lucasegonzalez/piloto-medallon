@@ -402,6 +402,16 @@ def seguridad() -> str | None:
     return "\n".join(lineas) or None
 
 
+def conocimiento() -> str | None:
+    c = leer_json(ESTADO / "base_conocimiento.json")
+    if not c:
+        return None
+    falla = any(x.get("estado") == "fail" for x in c.get("controles", []))
+    return (f"Base de conocimiento: {c.get('registros')} registros ({c.get('entidades')} entidades, "
+            f"{c.get('relaciones')} relaciones); ontología " + ("con PROBLEMAS" if falla else "consistente")
+            + " (gobierno/exportes/conocimiento.jsonl).")
+
+
 def hallazgos_en_vigia() -> str:
     try:
         with urllib.request.urlopen(f"{VIGIA_URL}/api/mejoras", timeout=2) as r:
@@ -451,6 +461,9 @@ def main() -> int:
     seg = seguridad()
     if seg:
         print(seg)
+    con = conocimiento()
+    if con:
+        print(con)
 
     print()
     if p.proximo:

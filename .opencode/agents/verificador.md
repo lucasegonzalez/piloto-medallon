@@ -46,8 +46,9 @@ en el orden real, y decir si coincide con lo esperado. No arreglás nada y no un
 | Publicado | `oro_deuda_vencida_por_alumno.csv` sin `legajo`, `nombre` ni `apellido` |
 | Revisión de seguridad | `RESULTADO: sin hallazgos` (el aviso de columnas sin clasificar no frena) |
 | Documentación | `.venv/bin/python gobierno/revisar_docs.py` → `RESULTADO: sigue el estándar` |
+| Base de conocimiento | `RESULTADO: ontología consistente`; unos 240 registros en `gobierno/exportes/conocimiento.jsonl` |
 | Validación de plata, control 5 | `nro_pago repetidos en plata_pagos: 0`; incrementales: 0 |
-| Registro del circuito | 15 pasos, ninguno en `fallo`; expectativas: 36 pruebas de dbt + 2 de frescura + 10 reglas de Vigía + controles |
+| Registro del circuito | 16 pasos, ninguno en `fallo`; expectativas: 36 pruebas de dbt + 2 de frescura + 10 reglas de Vigía + controles |
 | Log de la corrida | existe `lakehouse/_estado/logs/<corrida>.jsonl` con `corrida_termina` al final |
 
 Si el DBA imaginario ya corrigió (existe `lakehouse/_estado/dba.json`), los números

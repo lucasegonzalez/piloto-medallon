@@ -1,0 +1,107 @@
+# Ontología liviana del piloto: de qué cosas habla el negocio, cómo se relacionan y
+# dónde están en los datos. La leen personas y máquinas (un buscador, un RAG, un agente).
+#
+# - dominios: TAXONOMÍA (en qué cajón va cada cosa y quién responde por el cajón).
+# - entidades: las cosas del negocio, con definición, sinónimos, clave y a qué tabla y
+#   columnas de plata corresponden.
+# - relaciones: cómo se conectan (verbo y cardinalidad) y por qué columnas.
+#
+# El glosario (qué significa cada métrica) vive en Vigía; la clasificación de cada
+# columna, también. Acá no se repiten: gobierno/base_conocimiento.py los une.
+# Se cambia con una rama. gobierno/base_conocimiento.py controla que cada tabla y
+# columna exista y que cada relación tenga su prueba en dbt.
+
+dominios:
+  - id: academico
+    nombre: Académico
+    definicion: Quiénes estudian, en qué carrera y desde cuándo.
+    area_responsable: Secretaría Académica
+  - id: finanzas
+    nombre: Finanzas y Tesorería
+    definicion: Lo que se factura a cada alumno y lo que paga.
+    area_responsable: Tesorería
+
+entidades:
+  - id: alumno
+    nombre: Alumno
+    definicion: Persona inscripta en una carrera de la universidad. Se identifica por su legajo.
+    sinonimos: [estudiante, inscripto]
+    dominio: academico
+    tabla: plata_alumnos
+    clave: legajo
+    atributos:
+      - {columna: legajo, definicion: "Número que identifica al alumno en la universidad."}
+      - {columna: dni, definicion: "Documento nacional de identidad, solo números."}
+      - {columna: nombre, definicion: "Nombre de pila."}
+      - {columna: apellido, definicion: "Apellido."}
+      - {columna: email, definicion: "Correo institucional."}
+      - {columna: fecha_nacimiento, definicion: "Fecha de nacimiento."}
+      - {columna: carrera_id, definicion: "Carrera en la que está inscripto."}
+      - {columna: sede, definicion: "Sede donde cursa."}
+      - {columna: fecha_ingreso, definicion: "Fecha en que ingresó a la carrera."}
+
+  - id: carrera
+    nombre: Carrera
+    definicion: Programa de estudios que ofrece la universidad, con su facultad, duración y cuota.
+    sinonimos: [programa, plan de estudios]
+    dominio: academico
+    tabla: plata_carreras
+    clave: carrera_id
+    atributos:
+      - {columna: carrera_id, definicion: "Identificador de la carrera."}
+      - {columna: nombre, definicion: "Nombre de la carrera."}
+      - {columna: facultad, definicion: "Facultad a la que pertenece."}
+      - {columna: duracion_anios, definicion: "Duración teórica en años."}
+      - {columna: cuota_mensual, definicion: "Cuota mensual vigente, en pesos."}
+
+  - id: factura
+    nombre: Factura
+    definicion: Cuota mensual que se le cobra a un alumno, con su vencimiento y monto.
+    sinonimos: [cuota, boleta, cargo]
+    dominio: finanzas
+    tabla: plata_facturas
+    clave: nro_factura
+    atributos:
+      - {columna: nro_factura, definicion: "Número de la factura."}
+      - {columna: legajo, definicion: "Alumno al que se le factura."}
+      - {columna: periodo, definicion: "Mes que se factura (AAAA-MM)."}
+      - {columna: fecha_emision, definicion: "Fecha en que se emitió."}
+      - {columna: vencimiento, definicion: "Fecha límite de pago."}
+      - {columna: monto, definicion: "Importe facturado, en pesos."}
+
+  - id: pago
+    nombre: Pago
+    definicion: Dinero recibido para cancelar, total o parcialmente, una factura.
+    sinonimos: [cobro, cobranza, abono]
+    dominio: finanzas
+    tabla: plata_pagos
+    clave: nro_pago
+    atributos:
+      - {columna: nro_pago, definicion: "Número del pago."}
+      - {columna: nro_factura, definicion: "Factura que cancela."}
+      - {columna: fecha, definicion: "Fecha en que se recibió."}
+      - {columna: monto, definicion: "Importe pagado, en pesos."}
+      - {columna: medio_pago, definicion: "Efectivo, transferencia, tarjeta o billetera virtual."}
+
+relaciones:
+  - id: alumno_cursa_carrera
+    desde: alumno
+    verbo: cursa
+    hacia: carrera
+    cardinalidad: muchos a uno
+    columna_desde: carrera_id
+    columna_hacia: carrera_id
+  - id: factura_de_alumno
+    desde: factura
+    verbo: se le cobra a
+    hacia: alumno
+    cardinalidad: muchos a uno
+    columna_desde: legajo
+    columna_hacia: legajo
+  - id: pago_cancela_factura
+    desde: pago
+    verbo: cancela
+    hacia: factura
+    cardinalidad: muchos a uno
+    columna_desde: nro_factura
+    columna_hacia: nro_factura

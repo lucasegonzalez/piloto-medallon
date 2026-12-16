@@ -17,6 +17,10 @@ eso pasa a una versión nueva.
 - Contrato con el origen (`gobierno/contrato_origen.yml`) y control de volumen en bronce.
 - Aviso si la métrica certificada salta más de un 30 % entre corridas.
 - `docs/camino-a-produccion.md`: qué cambia para pasar a producción.
+- Ontología liviana y taxonomía de dominios (`gobierno/ontologia.yml`, `docs/ontologia.md`).
+- Paso "Base de conocimiento": controla la ontología y arma `conocimiento.jsonl` para
+  buscar, para agentes y para un RAG futuro (decisión 0009).
+- `docs/manual-desde-cero.md`, `docs/como-resolver-problemas.md` y `requirements.txt`.
 - Estándar de documentación (`docs/README.md`), registro de decisiones
   (`docs/decisiones/`), este registro de cambios y `gobierno/revisar_docs.py`.
 

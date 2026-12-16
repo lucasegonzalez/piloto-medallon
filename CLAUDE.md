@@ -51,6 +51,13 @@ publicar"). Si un cambio resuelve algo de `docs/camino-a-produccion.md`, se marc
 `gobierno/revisar_docs.py` tiene que dar "sigue el estándar" antes de pedir que se una
 una rama.
 
+## Ontología y base de conocimiento
+
+`gobierno/ontologia.yml` (entidades, relaciones y dominios) se edita a mano, con una rama;
+`docs/ontologia.md` y `gobierno/exportes/conocimiento.jsonl` los genera
+`gobierno/base_conocimiento.py`. Una tabla o relación nueva va primero a la ontología.
+La base de conocimiento nunca lleva valores de filas.
+
 ## Estándares
 
 `docs/estandares.md` tiene las reglas de plataforma por etapa (ingesta idempotente e

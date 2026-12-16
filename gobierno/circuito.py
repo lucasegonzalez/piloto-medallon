@@ -99,6 +99,14 @@ QUE_ES = {
                      "Si es una credencial en el repositorio: sacala, cambiala (ya hay que darla por expuesta) y no la vuelvas a escribir en un archivo versionado.",
                      "Reintentá: .venv/bin/python gobierno/revisar_seguridad.py"],
     },
+    "base_de_conocimiento": {
+        "herramienta": "Python", "zona": "vigia",
+        "que_hace": "Controla la ontología (entidades, relaciones y dominios contra los datos y las pruebas de dbt) y arma la base de conocimiento para personas y máquinas.",
+        "constancia": "base_conocimiento",
+        "si_falla": ["Mirá qué no cierra: una tabla o columna que no existe, o una relación sin su prueba en models/fuentes.yml.",
+                     "Corregí gobierno/ontologia.yml (o agregá la prueba en dbt) con una rama.",
+                     "Reintentá: .venv/bin/python gobierno/base_conocimiento.py"],
+    },
     "dbt_frescura_del_origen": {
         "herramienta": "dbt + DuckDB", "zona": "dbt",
         "que_hace": "Frescura: mira hace cuánto entró el último dato de cada fuente en bronce y avisa si el origen dejó de mandar.",

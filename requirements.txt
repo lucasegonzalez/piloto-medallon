@@ -1,0 +1,12 @@
+# Entorno del pipeline (.venv, Python 3.12). Versiones con las que se probó el piloto.
+# Instalar: python3.12 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
+# Airflow va en otro entorno (.venv-airflow): ver docs/manual-desde-cero.md, paso 9.
+pyspark==3.5.10
+delta-spark==3.3.3
+# DuckDB fijo en 1.4.3: en 2.x no hay extensión delta para macOS Intel (osx_amd64).
+duckdb==1.4.3
+dbt-core>=1.12,<1.13
+dbt-duckdb==1.11.1
+openpyxl==3.1.5
+pyyaml>=6.0
+faker==40.69.0

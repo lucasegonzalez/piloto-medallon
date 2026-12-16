@@ -52,7 +52,7 @@ se pasan archivos.
 
 ## Los pasos del pipeline
 
-Lo que corre `pipeline.py` (y Airflow, con la misma lista), en orden. "Frena": si falla, la corrida se detiene ahí. "Sigue": avisa y continúa. Qué hacer si falla cada uno: Vigía → Circuito, o `QUE_ES` en `gobierno/circuito.py`.
+Lo que corre `pipeline.py` (y Airflow, con la misma lista), en orden. "Frena": si falla, la corrida se detiene ahí. "Sigue": avisa y continúa. Qué hacer si falla cada uno: Vigía → Circuito, o `QUE_ES` en `gobierno/circuito.py`. Para hacerlo a mano, paso por paso: [`manual-desde-cero.md`](manual-desde-cero.md).
 
 | # | Paso | Herramienta | Si falla | Qué hace |
 |---|---|---|---|---|
@@ -70,7 +70,8 @@ Lo que corre `pipeline.py` (y Airflow, con la misma lista), en orden. "Frena": s
 | 12 | Estructura para Vigía | Python + DuckDB | frena | Arma las consultas 1, 2 y 3: tablas, columnas, dependencias y relaciones. |
 | 13 | Publicar oro | DuckDB | frena | Deja oro, en la versión del rol tablero (sin datos personales), en CSV para el tablero (publicado/ y, si se define PUBLICAR_EN, la carpeta de Drive). Solo oro, nunca bronce ni plata. |
 | 14 | Revisión de seguridad | Python | frena | Revisa que lo publicado no tenga datos personales ni sensibles y que el repositorio no tenga credenciales ni archivos de secretos. |
-| 15 | Documentación de dbt | dbt | sigue | Genera la página web de dbt (linaje y pruebas) en target/docs. |
+| 15 | Base de conocimiento | Python | sigue | Controla la ontología (entidades, relaciones y dominios contra los datos y las pruebas de dbt) y arma la base de conocimiento para personas y máquinas. |
+| 16 | Documentación de dbt | dbt | sigue | Genera la página web de dbt (linaje y pruebas) en target/docs. |
 
 ## Dónde se ve cada cosa
 
@@ -96,6 +97,9 @@ Lo que corre `pipeline.py` (y Airflow, con la misma lista), en orden. "Frena": s
 | Qué práctica sigue cada etapa y de dónde sale | `docs/estandares.md` |
 | Qué columna es personal o sensible, y qué ve cada rol | Vigía (clasificación de cada columna); `gobierno/politica_acceso.yml`; `gobierno/clasificacion.json` |
 | Lo que ve cada rol | DuckDB: esquemas `acceso_tesoreria`, `acceso_analistas`, `acceso_tablero` |
+| Entidades, relaciones y dominios (ontología y taxonomía) | `gobierno/ontologia.yml` (se edita) y `docs/ontologia.md` (generado, con diagrama) |
+| Todo lo que el sistema sabe, para buscar o para una IA | `gobierno/exportes/conocimiento.jsonl` (un registro por cosa, con su sensibilidad) |
+| Cómo resolver un problema | `docs/como-resolver-problemas.md` |
 | Si lo publicado es seguro | `estado.py` (línea "Seguridad"); Vigía → Circuito → controles de "Revisión de seguridad" |
 | Cada paso de una corrida en verde o rojo, con su registro | Airflow: `airflow_local.py levantar` → http://localhost:8080 → `piloto_medallon` → **Grid** (y `estado.py` dice cómo terminó la última) |
 

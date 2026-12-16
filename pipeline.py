@@ -19,7 +19,8 @@ Pasos:
  12. Estructura         gobierno/exportar_estructura.py (consultas 1, 2 y 3 para Vigía)
  13. Publicar oro       gobierno/publicar_oro.py (oro del rol "tablero", en CSV: publicado/ y PUBLICAR_EN)
  14. Seguridad          gobierno/revisar_seguridad.py (nada personal publicado, sin credenciales en el repo)
- 15. Documentación      dbt docs generate en target/docs (la página web de dbt: recorrido.py docs)
+ 15. Conocimiento      gobierno/base_conocimiento.py (ontología controlada + conocimiento.jsonl para buscar y para una IA)
+ 16. Documentación      dbt docs generate en target/docs (la página web de dbt: recorrido.py docs)
 
 El DBA imaginario (dba/dba_imaginario.py) no es un paso: corrige en el sistema de
 origen cuando quiere, y la corrida siguiente lo toma en "Extraer del origen".
@@ -73,6 +74,7 @@ PASOS = [
     ("Estructura para Vigía", [PY, "gobierno/exportar_estructura.py"], "frena"),
     ("Publicar oro", [PY, "gobierno/publicar_oro.py"], "frena"),
     ("Revisión de seguridad", [PY, "gobierno/revisar_seguridad.py"], "frena"),
+    ("Base de conocimiento", [PY, "gobierno/base_conocimiento.py"], "sigue"),
     # En su propia carpeta (target/docs): si no, pisa target/run_results.json y
     # estado.py pierde el resultado de dbt test.
     ("Documentación de dbt", [DBT, "docs", "generate", "--target-path", "target/docs"], "sigue"),
