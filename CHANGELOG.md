@@ -8,6 +8,8 @@ eso pasa a una versión nueva.
 
 ## [Sin publicar]
 
+## [0.11.0] - 2026-12-16
+
 ### Agregado
 - Clasificación de columnas desde Vigía y paso "Clasificación de Vigía".
 - Copia de oro por rol (`acceso_tesoreria`, `acceso_analistas`, `acceso_tablero`) según
