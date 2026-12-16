@@ -80,7 +80,7 @@ y decile a Lucas en qué estado está el origen.
 | Avisos | En la primera corrida, un borrador por área con errores (Secretaría Académica + Tesorería = total de la lista al DBA); en la segunda, `nada para avisar` |
 | Documentación | `.venv/bin/python gobierno/revisar_docs.py` → `RESULTADO: sigue el estándar` |
 | Pruebas unitarias | `.venv/bin/python -m pytest pruebas -q` → todas pasan |
-| Registro del circuito | 17 pasos, ninguno en `fallo` |
+| Registro del circuito | Tantos pasos como `PASOS` en `pipeline.py` (hoy 18), ninguno en `fallo` |
 | Log de la corrida | existe `lakehouse/_estado/logs/<corrida>.jsonl` con `corrida_termina` al final |
 | Archivos generados | `docs/ontologia.md` puede quedar modificado: se regenera desde Vigía en cada corrida (es esperado) |
 

@@ -58,8 +58,9 @@ def main() -> int:
         return 1
     from datetime import datetime
     ahora = datetime.now().astimezone().isoformat(timespec="seconds")
+    # Se lee de la misma copia que se publica (acceso_<rol>), no de oro directo.
     fila = con.execute("select estado_en_glosario, fecha_corte, deuda_vencida_total, alumnos_con_deuda, "
-                       "alumnos_validados from oro.oro_metrica_deuda_vencida").fetchone()
+                       f"alumnos_validados from {esquema}.oro_metrica_deuda_vencida").fetchone()
     cert = certificacion.evaluar(fila[0], certificacion.leer_resultados())
     anterior = leer_estado(SALIDA / ESTADO_CSV)
     if not cert["certificada"]:

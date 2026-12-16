@@ -16,6 +16,7 @@ eso pasa a una versión nueva.
 - `tablero/importar_publicado.gs` (de Drive a Google Sheets) y `docs/tablero-looker.md`
   (flujo, armado del tablero en Looker Studio y cómo compartirlo).
 - Decisión 0011: tablero para mirar, mail para avisar, kanban para hacer.
+- Estándares de publicación y de comunicación en `docs/estandares.md`.
 
 ### Cambiado
 - Solo se publica lo certificado: si la métrica no queda certificada, lo publicado no se
