@@ -8,6 +8,8 @@ eso pasa a una versión nueva.
 
 ## [Sin publicar]
 
+## [0.12.0] - 2026-12-16
+
 ### Agregado
 - Paso "Avisos" (`gobierno/avisos.py`): borradores de mail en `comunicaciones/` solo cuando
   pasa algo que pide una acción, por área y sin repetir; destinatarios en
