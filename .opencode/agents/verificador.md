@@ -10,6 +10,8 @@ permission:
     ".venv/bin/python estado.py*": allow
     ".venv/bin/python airflow_local.py correr*": allow
     ".venv/bin/python origen_sql/simular_dia.py*": allow
+    ".venv/bin/python gobierno/revisar_docs.py*": allow
+    ".venv/bin/python gobierno/revisar_seguridad.py*": allow
     "git status*": allow
     "git log*": allow
     "git diff*": allow
@@ -43,6 +45,7 @@ en el orden real, y decir si coincide con lo esperado. No arreglás nada y no un
 | Bronce | controles `contrato_<archivo>` en pass; ningún RECHAZADO |
 | Publicado | `oro_deuda_vencida_por_alumno.csv` sin `legajo`, `nombre` ni `apellido` |
 | Revisión de seguridad | `RESULTADO: sin hallazgos` (el aviso de columnas sin clasificar no frena) |
+| Documentación | `.venv/bin/python gobierno/revisar_docs.py` → `RESULTADO: sigue el estándar` |
 | Validación de plata, control 5 | `nro_pago repetidos en plata_pagos: 0`; incrementales: 0 |
 | Registro del circuito | 15 pasos, ninguno en `fallo`; expectativas: 36 pruebas de dbt + 2 de frescura + 10 reglas de Vigía + controles |
 | Log de la corrida | existe `lakehouse/_estado/logs/<corrida>.jsonl` con `corrida_termina` al final |

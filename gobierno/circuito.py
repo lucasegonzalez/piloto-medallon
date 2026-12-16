@@ -130,7 +130,7 @@ QUE_ES = {
     },
     "publicar_oro": {
         "herramienta": "DuckDB", "zona": "tablero",
-        "que_hace": "Deja oro en CSV para el tablero (publicado/ y, si se define PUBLICAR_EN, la carpeta de Drive). Solo oro, nunca bronce ni plata.",
+        "que_hace": "Deja oro, en la versión del rol tablero (sin datos personales), en CSV para el tablero (publicado/ y, si se define PUBLICAR_EN, la carpeta de Drive). Solo oro, nunca bronce ni plata.",
         "constancia": "publicar_oro",
         "si_falla": ["Revisá que dbt run haya terminado bien (oro tiene que existir).",
                      "Si falla la copia a Drive, revisá la ruta de PUBLICAR_EN."],

@@ -46,6 +46,8 @@ No arreglás nada: listás cada problema con archivo, línea y por qué.
 - Una tabla nueva de oro con columnas de personas sin `meta.origen` en su `.yml`, un
   `publicar_oro.py` que lea de `oro` en vez de `acceso_<rol>`, o un cambio en
   `gobierno/politica_acceso.yml` que deje ver datos personales al rol que se publica.
+- Un cambio sin su línea en `CHANGELOG.md`, una decisión importante sin su archivo en
+  `docs/decisiones/`, o algo resuelto de `docs/camino-a-produccion.md` sin marcar.
 - Algo que no cumple `docs/estandares.md` (por ejemplo: una carga que duplica si se
   reintenta, una tabla de plata sin pruebas en dbt, una fuente sin frescura que debería
   tenerla, un paso que no deja constancia ni log) o una práctica nueva sin su fila y

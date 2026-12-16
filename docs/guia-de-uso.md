@@ -50,6 +50,28 @@ Tres cosas son siempre de una persona, a propósito: **definir las reglas**, **c
 el Excel en Vigía** y **decidir los hallazgos**. Vigía no se conecta con el pipeline:
 se pasan archivos.
 
+## Los pasos del pipeline
+
+Lo que corre `pipeline.py` (y Airflow, con la misma lista), en orden. "Frena": si falla, la corrida se detiene ahí. "Sigue": avisa y continúa. Qué hacer si falla cada uno: Vigía → Circuito, o `QUE_ES` en `gobierno/circuito.py`.
+
+| # | Paso | Herramienta | Si falla | Qué hace |
+|---|---|---|---|---|
+| 1 | Reglas de Vigía | Vigía | frena | Lee las reglas de calidad que decidió el área en Vigía (solo lectura). |
+| 2 | Glosario de Vigía | Vigía | frena | Lee la definición de las métricas acordadas en el glosario de Vigía. |
+| 3 | Clasificación de Vigía | Python | frena | Lee de Vigía qué columna es pública, interna, personal o sensible y arma una copia de oro por rol (qué ve cada uno). |
+| 4 | Extraer del origen | SQLite (origen) | frena | Saca los CSV del sistema de origen, como el export nocturno de un sistema real. Lo que corrigió el DBA entra por acá. |
+| 5 | Bronce | Spark + Delta | frena | Copia tal cual lo que llegó de origen, con fecha y archivo. Nunca pisa nada. |
+| 6 | Plata | Spark + Delta | frena | Revisa cada fila con las reglas: lo correcto a plata, lo que falla a cuarentena con su motivo. |
+| 7 | Validación de plata | Spark | frena | Compuerta: no se perdió ninguna fila (bronce = plata + cuarentena) y la cuarentena tiene lo esperado. |
+| 8 | dbt: frescura del origen | dbt + DuckDB | sigue | Frescura: mira hace cuánto entró el último dato de cada fuente en bronce y avisa si el origen dejó de mandar. |
+| 9 | dbt: medir y oro | dbt + DuckDB | frena | Mide la calidad de lo que llega (entrada, calidad) y calcula la métrica certificada (oro). |
+| 10 | dbt: probar | dbt + DuckDB | sigue | Compuerta: pruebas de contrato, umbrales de Vigía, conservación y reconciliación. |
+| 11 | Excel de calidad | Python | frena | Arma la consulta 5 para cargar en Vigía y la lista de errores para el DBA (sin valores). |
+| 12 | Estructura para Vigía | Python + DuckDB | frena | Arma las consultas 1, 2 y 3: tablas, columnas, dependencias y relaciones. |
+| 13 | Publicar oro | DuckDB | frena | Deja oro, en la versión del rol tablero (sin datos personales), en CSV para el tablero (publicado/ y, si se define PUBLICAR_EN, la carpeta de Drive). Solo oro, nunca bronce ni plata. |
+| 14 | Revisión de seguridad | Python | frena | Revisa que lo publicado no tenga datos personales ni sensibles y que el repositorio no tenga credenciales ni archivos de secretos. |
+| 15 | Documentación de dbt | dbt | sigue | Genera la página web de dbt (linaje y pruebas) en target/docs. |
+
 ## Dónde se ve cada cosa
 
 | Qué quiero ver | Dónde |

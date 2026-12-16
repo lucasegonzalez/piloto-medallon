@@ -45,6 +45,7 @@ sus reglas de Vigía. Un estándar de plataforma cambia para todos, o no cambia.
 | Seguridad | Nada personal en lo que se comparte | `publicar_oro.py` publica solo el rol `tablero` | Paso "Revisión de seguridad" | idem |
 | Seguridad | Sin credenciales en el repositorio; sin datos personales reales | `.gitignore` (también `.env`, `*.pem`, `*.key`), datos inventados, agente `guardian` | Paso "Revisión de seguridad"; `guardian` sin hallazgos | Práctica de este piloto |
 | Seguridad | Secretos fuera del código | Clave de seudónimos en `~/.config/piloto-medallon/` (permisos 600) o `CLAVE_SEUDONIMO` | Control `clave_de_seudonimos_protegida` | Práctica de este piloto |
+| Documentación | Un estándar para toda la documentación | Diátaxis + registro de decisiones (MADR) + `CHANGELOG.md` (Keep a Changelog); ver `docs/README.md` | `gobierno/revisar_docs.py` | [Diátaxis](https://diataxis.fr/), [MADR](https://adr.github.io/madr/), [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) |
 | Gobierno | Vigía nunca ve filas | Solo nombres, conteos, fechas y estados | `circuito.mjs` (lista blanca `limpiar`) | Práctica de este piloto |
 
 ## Ingesta incremental

@@ -41,6 +41,16 @@ Las métricas de oro también vienen de Vigía (glosario): `gobierno/metricas_or
 `macros/generado_metricas_vigia.sql` y `models/oro/generado_metricas.md` se generan
 con `gobierno/leer_glosario.py` y no se editan a mano.
 
+## Documentación
+
+Sigue el estándar de `docs/README.md` (Diátaxis): tutoriales en `docs/aprendizaje/`,
+guías en `docs/guia-de-uso.md` y `docs/camino-a-produccion.md`, referencia en
+`docs/estandares.md`, explicación en `docs/decisiones/` (una decisión por archivo,
+formato MADR, `plantilla.md`). Cada cambio suma su línea en `CHANGELOG.md` ("Sin
+publicar"). Si un cambio resuelve algo de `docs/camino-a-produccion.md`, se marca ahí.
+`gobierno/revisar_docs.py` tiene que dar "sigue el estándar" antes de pedir que se una
+una rama.
+
 ## Estándares
 
 `docs/estandares.md` tiene las reglas de plataforma por etapa (ingesta idempotente e
